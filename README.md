@@ -20,12 +20,13 @@ index.html, js/, pages/   earlier launcher prototype, kept for reference
 node server.js
 ```
 
-Open <http://127.0.0.1:4321>. Pages also resolve under `/site/…`, and the old
-launcher prototype is still at `/index.html`.
+It prints the address it is listening on; open that in a browser. Pages also
+resolve under `/site/…`, and the old launcher prototype is still at
+`/index.html`.
 
 The proxy is needed locally because `games.roblox.com` only sends
-`Access-Control-Allow-Origin: https://www.roblox.com`; a page served from
-`127.0.0.1` cannot read that API directly. Inside the extension no proxy is
+`Access-Control-Allow-Origin: https://www.roblox.com`; a page served from a local
+address cannot read that API directly. Inside the extension no proxy is
 needed — its background worker has the host permission.
 
 ## Install the extension
@@ -193,9 +194,9 @@ is no API for it, and guessing at one would be a lie.
 
 So presence is a shared list with one address: the extension POSTs a heartbeat
 (every minute via `chrome.alarms`) to `POST /api/presence` on the configured
-host, and reads back everyone currently online. The default host is
-`http://127.0.0.1:4321`, which means **only this machine appears**. Put the same
-public address in every install and players see each other.
+host, and reads back everyone currently online. The default host is the local
+one, which means **only this machine appears**. Put the same public address in
+every install and players see each other.
 
 The UI says this in plain words rather than pretending the roster is global.
 
