@@ -26,6 +26,9 @@
      * that hardcoding every selector means a broken release every time. */
     remote: { selectors: {}, features: {} },
     ids: { blocks: new WeakMap() },
+    /* set while an identity lookup is in flight, so the DOM observer does not
+     * queue a second render for the same profile */
+    identityPending: false,
   };
 
   /* Defaults, overridable by the signed remote config. Each is a group of
@@ -1132,6 +1135,21 @@
     ];
   }
 
+  /* Debounced profile badge retry. The mutation observer fires in bursts while
+   * Roblox renders, so this coalesces them into one render attempt instead of
+   * one per mutation. `S.identityPending` stops the observer from stacking
+   * more attempts while an identity lookup for this user is already in flight. */
+  function queueProfileIdentity() {
+    if (S.identityPending) return;
+    clearTimeout(queueProfileIdentity._t);
+    queueProfileIdentity._t = setTimeout(() => {
+      S.identityPending = true;
+      renderProfileIdentity().finally(() => {
+        S.identityPending = false;
+      });
+    }, 250);
+  }
+
   /* ---------------- boot ---------------- */
   (async () => {
     try {
@@ -1199,7 +1217,21 @@
       }
       if (!foreign) return;
 
-      onNavigate();
+      /* Roblox hydrates profile content well after an SPA navigation, and a
+       * cold profile load can take seconds. `onNavigate` returns early when the
+       * pathname has not changed, so waiting solely on it meant a late-rendered
+       * name never received its badges. Re-render whenever the page still has
+       * work outstanding instead of only on path changes. */
+      const pathChanged = location.pathname !== lastPath;
+      if (pathChanged) onNavigate();
+
+      if (!S.identityPending) {
+        const onProfile = /\/users\/\d+\/profile/.test(location.pathname);
+        if (onProfile && !document.querySelector(".brs-idholder")) {
+          queueProfileIdentity();
+        }
+      }
+
       /* the play area renders late on Roblox; retry the panel without spam */
       if (placeIdFromUrl() && !document.querySelector(".brs-panel-wrap")) {
         clearTimeout(runAll._t);

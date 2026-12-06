@@ -54,11 +54,13 @@ name, so nothing sits underneath your profile header.
 
 UPDATES
 -------
-Version 3.5.0 fixes badges disappearing again. The signed remote config still
-published the old profile-name selector, and because a published selector was
-used even when it matched nothing, it overrode the corrected built-in one. Remote
-selectors are now a first attempt: if one finds nothing, the built-in selector is
-used, so a stale config degrades instead of hiding the feature.
+Version 3.5.1 fixes badges never appearing when Roblox renders the profile
+content late. The extension used to re-check a page only when the address
+changed, so a profile that hydrated after the first paint was never revisited;
+it now re-checks whenever the page still has work outstanding.
+Version 3.5.0 fixed badges vanishing when the signed remote config published a
+stale selector: a remote selector is now a first attempt, and the built-in one
+is used if it matches nothing.
 Version 3.4.0 moved the badges inline on Roblox's current profile layout and
 removed the profile-only online card. Version 3.3.0 made the page background
 readable. Version 3.2.0 added animated covers, a choosable page background and
