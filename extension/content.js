@@ -1042,7 +1042,9 @@
     card.innerHTML = "";
     const head = el("div", "brs-presence-head");
     head.append(el("span", "brs-toolbar-label", "B_RStudios online"));
-    head.append(el("span", "brs-count", users.length ? `${users.length} seen` : "just this browser"));
+    head.append(
+      el("span", "brs-count", users.length ? `${users.length} seen` : isLocal ? "just this browser" : "nobody yet")
+    );
     card.appendChild(head);
 
     if (users.length) {
@@ -1068,7 +1070,7 @@
           "p",
           "brs-presence-note",
           isLocal
-            ? "Only this machine is reporting in. Point Settings → Host at a shared B_RStudios address so players on other machines appear here."
+            ? "Only this machine is reporting in. Clear the Host field in Settings to use the public B_RStudios site so players on other machines appear here."
             : "Nobody else is online right now. Anyone using the extension shows up here within a minute."
         )
       );

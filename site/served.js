@@ -25,9 +25,9 @@
     ["code", "/api"],
     ["text", " does not exist. The rest of the site, including the download, works. To use these panels, run "],
     ["code", "node server.js"],
-    ["text", " and open the site at "],
-    ["code", "http://127.0.0.1:4321"],
-    ["text", "."],
+    ["text", " and open "],
+    ["code", "http://localhost"],
+    ["text", " at the port it prints."],
   ];
 
   const api = {

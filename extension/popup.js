@@ -1,11 +1,15 @@
 /* B_RStudios popup — edits the same settings the content script reads.
  * Shares the BR1 codec with site/site.js so a dashboard code applies 1:1. */
 
+/* The public home of the extension. Kept in step with background.js: a fresh
+ * install points at the real site, never at a machine-local address. */
+const PUBLIC_SITE = "https://brstudios-app.netlify.app";
+
 const DEFAULTS = {
   theme: "dark",
   accent: "#7c5cff",
   regionCity: "auto",
-  siteUrl: "http://127.0.0.1:4321",
+  siteUrl: PUBLIC_SITE,
   avoidFull: true,
   hidePrivate: true,
   maxPlayers: 0,

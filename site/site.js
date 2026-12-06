@@ -7,7 +7,7 @@
     theme: "dark",
     accent: "#7c5cff",
     regionCity: "auto",
-    siteUrl: "http://127.0.0.1:4321",
+    siteUrl: "",
     username: "",
     latency: null,
     detectConnection: true,

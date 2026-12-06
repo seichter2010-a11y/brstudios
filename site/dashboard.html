@@ -220,7 +220,7 @@
         <div class="field">
           <span class="field-label">Host address</span>
           <div style="display:flex;gap:7px">
-            <input class="input" id="hostUrl" type="text" placeholder="http://127.0.0.1:4321" style="flex:1">
+            <input class="input" id="hostUrl" type="text" placeholder="https://your-host.example" style="flex:1" autocomplete="off" spellcheck="false">
             <button class="btn ghost small" id="hostCheck" type="button" data-needs-server>Test</button>
           </div>
           <p class="note" id="hostNote" style="margin-top:7px">
@@ -523,7 +523,7 @@ async function checkIdentity(username) {
      * username — say which, instead of echoing a JSON parse error. */
     const offline = window.BRS_SERVER && window.BRS_SERVER.up === false;
     $("#idPreview").innerHTML = offline
-      ? `<span class="note">Identity lookup needs the local server. This copy is hosted as static files, so <code>/api/identity</code> does not exist here. Run <code>node server.js</code> and open http://127.0.0.1:4321 to use it.</span>`
+      ? `<span class="note">Identity lookup needs the local server. This copy is hosted as static files, so <code>/api/identity</code> does not exist here. Run <code>node server.js</code> and open the address it prints to use it.</span>`
       : `<span class="note">Could not check that username: ${String(err.message || err)}</span>`;
   } finally {
     btn.disabled = false;
@@ -953,7 +953,7 @@ if (Site.settings.username) {
   $("#identityName").value = Site.settings.username;
   checkIdentity(Site.settings.username);
 }
-if ($("#hostUrl")) $("#hostUrl").value = Site.settings.siteUrl || "http://127.0.0.1:4321";
+if ($("#hostUrl")) $("#hostUrl").value = Site.settings.siteUrl || "";
 if (Site.settings.latency) renderCityTable(Site.settings.latency);
 
 const themeBtn = document.getElementById("themeBtn");

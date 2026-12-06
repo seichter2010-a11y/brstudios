@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "B_RStudios — Server Picker & Themes",
-  "version": "3.5.1",
+  "version": "3.5.2",
   "description": "Measured-ping server picking with a chosen city, identity badges inline beside the profile name, animated covers and a readable page background on roblox.com. Free, with no account.",
   "minimum_chrome_version": "111",
   "permissions": ["storage", "alarms"],
@@ -11,6 +11,7 @@
     "https://apis.roblox.com/*",
     "https://users.roblox.com/*",
     "https://groups.roblox.com/*",
+    "https://brstudios-app.netlify.app/*",
     "http://127.0.0.1/*",
     "http://localhost/*"
   ],

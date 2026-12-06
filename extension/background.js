@@ -22,6 +22,11 @@ importScripts("lib/verify.js");
  * that genuinely changes behaviour without reinstalling. */
 const RELEASE_PATH = "/dist/release/update.json";
 
+/* The public home of this extension. Shipped installs read the signed release
+ * feed and post presence here, so a fresh install never has to be pointed at
+ * anything — and never reaches for a machine-local address. */
+const PUBLIC_SITE = "https://brstudios-app.netlify.app";
+
 const SERVERS = (placeId, cursor) =>
   `https://games.roblox.com/v1/games/${placeId}/servers/Public?limit=100&excludeFullGames=false&sortOrder=Desc` +
   (cursor ? `&cursor=${encodeURIComponent(cursor)}` : "");
@@ -41,7 +46,7 @@ const DEFAULTS = {
   theme: "dark",
   accent: "#7c5cff",
   regionCity: "auto",
-  siteUrl: "http://127.0.0.1:4321",
+  siteUrl: PUBLIC_SITE,
   avoidFull: true,
   hidePrivate: true,
   maxPlayers: 0,
@@ -319,9 +324,9 @@ async function getIdentity(maxAge = 30 * 60_000) {
 /* ---------------- 3. presence ----------------
  * Browsers cannot enumerate another machine's extensions, so "who else uses
  * this" has to be a shared list. This posts a heartbeat to the configured
- * B_RStudios host and reads back everyone currently online there. With the
- * default localhost setting that only includes this machine — the popup says
- * so, and points at the setting to change for a shared host. */
+ * B_RStudios host and reads back everyone currently online there. The default
+ * host is the public site, so a fresh install reports in immediately; pointing
+ * it at a private host is a choice, not a requirement. */
 const HEARTBEAT_MS = 60_000;
 
 function siteBase(settings) {
