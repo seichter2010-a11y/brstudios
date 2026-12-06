@@ -34,7 +34,10 @@ LOOKS
 - "Animated cover" turns the drifting blooms on or off.
 - "Use it as the page background" paints the same cover behind Roblox itself,
   with a strength slider. It is off by default and can be switched off again
-  at any time.
+  at any time. While it is on, the extension asks Roblox to use its own dark
+  theme, because Roblox's light theme puts near-black text on panels with no
+  background of their own — on the gradient that text would be unreadable.
+  Switching the backdrop off puts your original theme back.
 - Badges appear inline, directly after the profile name, the way Roblox's own
   verified mark does. The B_RStudios account gets a red verification seal; that
   comes from the account id, so typing the name does not fake it.
@@ -47,8 +50,12 @@ through one shared host: set the same Host address in every install
 
 UPDATES
 -------
-Version 3.2.0 adds animated covers, a choosable page background and the
-city-based server filter. The signed release channel from 3.1.0 is unchanged.
+Version 3.3.0 makes the page background readable: Roblox's light theme leaves
+its content panels transparent, so its dark text sat on our gradient. While the
+backdrop is on, the extension now uses Roblox's own dark theme and restores
+yours when it is off. Version 3.2.0 added animated covers, a choosable page
+background and the city-based server filter. The signed release channel from
+3.1.0 is unchanged.
 The extension cannot rewrite its own files: browsers forbid remote code
 execution and writes into an extension's install folder. What it does instead:
 

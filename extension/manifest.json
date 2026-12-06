@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "B_RStudios — Server Picker & Themes",
-  "version": "3.2.0",
-  "description": "Measured-ping server picking with a chosen city, identity badges next to names, animated profile covers and a page background on roblox.com. Free, with no account.",
+  "version": "3.3.0",
+  "description": "Measured-ping server picking with a chosen city, identity badges next to names, animated profile covers and a readable page background on roblox.com. Free, with no account.",
   "minimum_chrome_version": "111",
   "permissions": ["storage", "alarms"],
   "host_permissions": [

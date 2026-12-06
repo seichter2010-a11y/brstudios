@@ -753,6 +753,38 @@
     node.classList.toggle("brs-static", !!staticMotion);
   }
 
+  /* Roblox ships a light theme by default, and its light theme paints text
+   * near-black while leaving the containers transparent — measured on a real
+   * game page: the title resolves to rgb(32,34,39) and no ancestor has a
+   * background. Our backdrop therefore shows through and the text disappears.
+   * Roblox's own `dark-theme` class flips that text to rgb(247,247,248), so
+   * borrowing it is both the smallest change and the one that keeps Roblox's
+   * own components (tabs, buttons, cookie bar) internally consistent.
+   * We remember whether the page was already dark so turning the backdrop off
+   * never leaves someone stuck in a theme they did not choose. */
+  let themeBefore = null;
+
+  function syncRobloxTheme(on) {
+    const body = document.body;
+    if (!body) return;
+    if (on) {
+      if (themeBefore === null) themeBefore = body.classList.contains("dark-theme");
+      if (themeBefore) return;
+      body.classList.add("dark-theme");
+      body.classList.remove("light-theme");
+      body.classList.remove("color-mode-light");
+      body.classList.add("color-mode-dark");
+    } else if (themeBefore !== null) {
+      if (!themeBefore) {
+        body.classList.remove("dark-theme");
+        body.classList.remove("color-mode-dark");
+        body.classList.add("light-theme");
+        body.classList.add("color-mode-light");
+      }
+      themeBefore = null;
+    }
+  }
+
   function applyThemes() {
     const s = S.settings;
     if (!s) return;
@@ -767,6 +799,7 @@
     const root = document.documentElement;
     const wantsBackdrop = !!s.globalTheme;
     root.classList.toggle("brs-has-bg", wantsBackdrop);
+    syncRobloxTheme(wantsBackdrop);
 
     let backdrop = document.getElementById("brs-global");
     if (wantsBackdrop) {

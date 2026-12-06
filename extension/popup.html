@@ -52,6 +52,7 @@
   h1 { font-size: 13px; margin: 0; letter-spacing: -0.01em; }
   h1 small { display: block; font-size: 8.5px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin-top: 1px; }
   .sub { margin: 7px 0 0; font-size: 10.5px; color: var(--muted); line-height: 1.5; }
+  .hint { margin: 2px 0 7px; font-size: 9.5px; color: var(--muted); line-height: 1.45; }
   .card { background: var(--panel); border: 1px solid var(--line); border-radius: 11px; padding: 11px; margin-bottom: 9px; }
   .card > legend, .lbl {
     display: block; font-size: 9px; letter-spacing: .13em; text-transform: uppercase;
@@ -303,6 +304,7 @@
   </div>
   <label class="tog" style="margin-top:7px"><input type="checkbox" id="animatedTheme"> Animated cover</label>
   <label class="tog"><input type="checkbox" id="globalTheme"> Use it as the page background</label>
+  <p class="hint" style="margin:-2px 0 6px">Roblox's light theme draws dark text on transparent panels, so this switches Roblox to its own dark theme while the background is on. Turning it off restores your original theme.</p>
   <label class="tog" style="display:block">
     <span>Background strength</span>
     <input type="range" id="themeOpacity" min="20" max="100" step="5" style="width:100%;margin-top:4px">
