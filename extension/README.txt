@@ -18,10 +18,26 @@ FIRST RUN
 ---------
 - Open the extension popup and press "Measure". It times real round trips
   from your browser to Roblox, then colours server rows against your result.
+- Choose a preferred city. Roblox's own ping number describes the instance, not
+  your distance to it, so "lowest ping" alone can hand you a far server. A city
+  turns that number into a distance ceiling, and the server panel says how many
+  servers the ceiling hid.
 - Press "Detect account" while signed in to roblox.com. Badges are derived
   from public Roblox data (account id, B_RStudios group rank, verified flag).
 - To copy settings from the website dashboard, paste its BR1 sync code into
   the popup. Codes carry appearance preferences only.
+
+LOOKS
+-----
+- Profile cover: eight built-in presets or any two colours of your own. Click a
+  swatch, or the "+" swatch to use the two colour pickers below it.
+- "Animated cover" turns the drifting blooms on or off.
+- "Use it as the page background" paints the same cover behind Roblox itself,
+  with a strength slider. It is off by default and can be switched off again
+  at any time.
+- Badges appear inline, directly after the profile name, the way Roblox's own
+  verified mark does. The B_RStudios account gets a red verification seal; that
+  comes from the account id, so typing the name does not fake it.
 
 SEEING OTHER PLAYERS
 --------------------
@@ -31,9 +47,10 @@ through one shared host: set the same Host address in every install
 
 UPDATES
 -------
-Version 3.1.0 adds a signed release channel. It cannot rewrite its own files:
-browsers forbid remote code execution and writes into an extension's install
-folder. What it does instead:
+Version 3.2.0 adds animated covers, a choosable page background and the
+city-based server filter. The signed release channel from 3.1.0 is unchanged.
+The extension cannot rewrite its own files: browsers forbid remote code
+execution and writes into an extension's install folder. What it does instead:
 
 - It reads a signed release file from your host (every 6 hours, plus on startup
   and when you press "Check now"), and verifies the signature with a public key

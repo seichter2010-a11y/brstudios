@@ -18,6 +18,9 @@ const DEFAULTS = {
   presence: true,
   autoUpdateCheck: true,
   profileTheme: "aurora",
+  coverMode: "preset",
+  customCoverFrom: "#4c2fa8",
+  customCoverTo: "#12b3a8",
   animatedTheme: true,
   globalTheme: false,
   themeOpacity: 100,
@@ -27,14 +30,28 @@ const DEFAULTS = {
   username: "",
 };
 
-const THEMES = ["aurora", "ember", "mono", "tide", "neon", "forest"];
+/* Cover presets. Keys must match COVER_PRESETS in content.js and THEMES in
+ * site/dashboard.html; only the swatch gradient is duplicated here. */
+const THEMES = ["aurora", "dusk", "ocean", "ember", "slate", "mono", "candy", "lime"];
+const COVER_LABEL = {
+  aurora: "Aurora",
+  dusk: "Dusk",
+  ocean: "Ocean",
+  ember: "Ember",
+  slate: "Slate",
+  mono: "Mono",
+  candy: "Candy",
+  lime: "Lime",
+};
 const SWATCH = {
-  aurora: "linear-gradient(120deg,#7c5cff,#19e0c8)",
-  ember: "linear-gradient(120deg,#ff7a45,#ff3d81)",
-  mono: "linear-gradient(120deg,#35354d,#a0a0bb)",
-  tide: "linear-gradient(120deg,#2b6cff,#58e1ff)",
-  neon: "linear-gradient(120deg,#ff2fd0,#2ff5ff)",
-  forest: "linear-gradient(120deg,#1f7a4d,#9be15d)",
+  aurora: "linear-gradient(135deg,#221a4d,#4c2fa8 45%,#12b3a8)",
+  dusk: "linear-gradient(135deg,#2b1440,#6d2a63 50%,#c14a5c)",
+  ocean: "linear-gradient(135deg,#08243f,#0d5b7a 50%,#1fa9a0)",
+  ember: "linear-gradient(135deg,#2a0d13,#8a2b22 50%,#e08a3c)",
+  slate: "linear-gradient(135deg,#181b26,#333a52 50%,#5f6b8c)",
+  mono: "linear-gradient(135deg,#111114,#3a3a42 55%,#8d8d99)",
+  candy: "linear-gradient(135deg,#3a1050,#8f2d9e 45%,#ff7ab6)",
+  lime: "linear-gradient(135deg,#0e2a12,#2f6b23 50%,#a8d94a)",
 };
 
 /* Each city is a decision rule over your own measured round trip: the budget
@@ -76,6 +93,9 @@ const CODE_MAP = [
   ["regionCity", "r", "s"],
   ["sortMode", "s", "s"],
   ["profileTheme", "p", "s"],
+  ["coverMode", "C", "s"],
+  ["customCoverFrom", "c1", "s"],
+  ["customCoverTo", "c2", "s"],
   ["discordTag", "d", "s"],
   ["avoidFull", "f", "b"],
   ["hidePrivate", "h", "b"],
@@ -499,10 +519,17 @@ function render() {
   ]) {
     if ($(key)) $(key).checked = !!settings[key];
   }
+  if ($("themeOpacity")) $("themeOpacity").value = settings.themeOpacity ?? 100;
 
   document.querySelectorAll("#swatches button").forEach((b) => {
-    b.classList.toggle("on", b.dataset.theme === settings.profileTheme);
+    const on =
+      b.dataset.theme === "__custom"
+        ? settings.coverMode === "custom"
+        : settings.coverMode !== "custom" && b.dataset.theme === settings.profileTheme;
+    b.classList.toggle("on", on);
   });
+  if ($("customCoverFrom")) $("customCoverFrom").value = settings.customCoverFrom || "#4c2fa8";
+  if ($("customCoverTo")) $("customCoverTo").value = settings.customCoverTo || "#12b3a8";
 
   renderLatency();
   renderIdentity();
@@ -534,10 +561,39 @@ async function boot() {
     const b = document.createElement("button");
     b.type = "button";
     b.dataset.theme = t;
-    b.title = t;
+    b.title = COVER_LABEL[t] || t;
+    b.setAttribute("aria-label", (COVER_LABEL[t] || t) + " cover");
     b.style.background = SWATCH[t];
-    b.addEventListener("click", () => save({ profileTheme: t }));
+    b.addEventListener("click", () => save({ profileTheme: t, coverMode: "preset" }));
     sw.appendChild(b);
+  }
+
+  /* custom pair of colours, offered alongside the presets */
+  if (sw && $("customCoverFrom") && $("customCoverTo")) {
+    const custom = document.createElement("button");
+    custom.type = "button";
+    custom.dataset.theme = "__custom";
+    custom.className = "swatch-custom";
+    custom.title = "Custom two-colour cover";
+    custom.setAttribute("aria-label", "Custom cover");
+    custom.textContent = "+";
+    custom.addEventListener("click", () => {
+      save({
+        coverMode: "custom",
+        customCoverFrom: $("customCoverFrom").value,
+        customCoverTo: $("customCoverTo").value,
+      });
+    });
+    sw.appendChild(custom);
+    const applyCustom = () => {
+      save({
+        coverMode: "custom",
+        customCoverFrom: $("customCoverFrom").value,
+        customCoverTo: $("customCoverTo").value,
+      });
+    };
+    $("customCoverFrom").addEventListener("change", applyCustom);
+    $("customCoverTo").addEventListener("change", applyCustom);
   }
 
   render();
@@ -555,6 +611,15 @@ async function boot() {
     "identityBadges", "presence", "animatedTheme", "globalTheme", "trackPlaytime",
   ]) {
     if ($(key)) $(key).addEventListener("change", (e) => save({ [key]: e.target.checked }));
+  }
+
+  if ($("themeOpacity")) {
+    const commit = (e) => save({ themeOpacity: Number(e.target.value) });
+    $("themeOpacity").addEventListener("input", (e) => {
+      /* live feedback without a storage write per pixel */
+      document.documentElement.style.setProperty("--strength", e.target.value + "%");
+    });
+    $("themeOpacity").addEventListener("change", commit);
   }
 
   if ($("siteUrl")) {

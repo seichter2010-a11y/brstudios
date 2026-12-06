@@ -23,24 +23,39 @@
     color-scheme: light;
   }
   * { box-sizing: border-box; }
+  /* `hidden` alone loses to any explicit display (e.g. `.card.ann` is flex),
+   * which left an empty announcement card rendering at the top of the popup. */
+  [hidden] { display: none !important; }
   body {
-    width: 320px; margin: 0; padding: 12px;
+    /* 320 is the narrowest common popup budget; the masthead bleeds with
+     * negative margins instead of widening the body, so nothing overflows. */
+    width: 320px; margin: 0; padding: 0 12px 12px;
     background: var(--bg); color: var(--fg);
     font: 12px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   }
-  header { display: flex; align-items: center; gap: 8px; margin-bottom: 3px; }
-  .mark {
-    width: 22px; height: 22px; flex: 0 0 22px; border-radius: 7px;
-    display: grid; place-items: center; font-size: 9px; font-weight: 800;
-    background: linear-gradient(140deg, var(--accent), #19e0c8); color: #08080f;
+  /* a soft band behind the masthead gives the popup a top edge instead of
+   * starting mid-air like a plain document */
+  .mast {
+    margin: 0 -12px 12px; padding: 13px 12px 12px;
+    background:
+      radial-gradient(120% 130% at 8% 0%, color-mix(in srgb, var(--accent) 26%, transparent), transparent 62%),
+      linear-gradient(180deg, color-mix(in srgb, var(--accent) 7%, var(--panel)), var(--bg));
+    border-bottom: 1px solid var(--line);
   }
-  h1 { font-size: 12.5px; margin: 0; letter-spacing: -0.01em; }
-  h1 small { display: block; font-size: 9px; font-weight: 500; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
-  .sub { margin: 0 0 11px; font-size: 10.5px; color: var(--muted); line-height: 1.5; }
-  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 10px; margin-bottom: 9px; }
+  header { display: flex; align-items: center; gap: 9px; margin-bottom: 0; }
+  .mark {
+    width: 26px; height: 26px; flex: 0 0 26px; border-radius: 8px;
+    display: grid; place-items: center; font-size: 10px; font-weight: 800;
+    background: linear-gradient(140deg, var(--accent), #19e0c8); color: #08080f;
+    box-shadow: 0 4px 14px color-mix(in srgb, var(--accent) 40%, transparent);
+  }
+  h1 { font-size: 13px; margin: 0; letter-spacing: -0.01em; }
+  h1 small { display: block; font-size: 8.5px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin-top: 1px; }
+  .sub { margin: 7px 0 0; font-size: 10.5px; color: var(--muted); line-height: 1.5; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 11px; padding: 11px; margin-bottom: 9px; }
   .card > legend, .lbl {
     display: block; font-size: 9px; letter-spacing: .13em; text-transform: uppercase;
-    color: var(--muted); font-weight: 600; margin-bottom: 6px;
+    color: var(--muted); font-weight: 650; margin-bottom: 7px;
   }
   .row { display: flex; gap: 5px; }
   button, select, input { font: inherit; color: inherit; }
@@ -64,9 +79,24 @@
   }
   .tog { display: flex; align-items: center; gap: 7px; font-size: 10.5px; color: var(--muted); cursor: pointer; padding: 3px 0; }
   .tog input { accent-color: var(--accent); margin: 0; }
-  .swatches { display: flex; gap: 5px; }
-  .swatches button { width: 20px; height: 20px; padding: 0; border-radius: 6px; border: 2px solid transparent; cursor: pointer; }
-  .swatches button.on { border-color: var(--fg); }
+  .swatches { display: flex; gap: 5px; flex-wrap: wrap; }
+  .swatches button { width: 22px; height: 22px; padding: 0; border-radius: 7px; border: 2px solid transparent; cursor: pointer; }
+  .swatches button.on { border-color: var(--fg); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 30%, transparent); }
+  .swatches button.swatch-custom {
+    display: grid; place-items: center;
+    font: 700 13px/1 system-ui, sans-serif;
+    background: rgba(128, 128, 160, .16);
+    color: var(--muted);
+    border: 2px dashed rgba(148, 148, 176, .5);
+  }
+  .swatches button.swatch-custom.on { color: var(--fg); border-color: var(--fg); }
+  .cover-custom { display: flex; align-items: center; gap: 6px; margin-top: 7px; }
+  .cover-custom .mini-lbl { font-size: 9.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+  .cover-custom input[type="color"] {
+    width: 26px; height: 22px; padding: 0; border-radius: 6px; cursor: pointer;
+    border: 1px solid var(--line); background: none;
+  }
+  input[type="range"] { accent-color: var(--accent); height: 18px; }
   .sync { background: color-mix(in srgb, var(--accent) 9%, transparent); border: 1px solid color-mix(in srgb, var(--accent) 26%, transparent); }
   .code {
     display: flex; gap: 5px; align-items: center; background: var(--bg);
@@ -117,8 +147,8 @@
     border: 1px solid var(--line); color: var(--muted); background: rgba(128, 128, 160, .12);
   }
   .id-chip.id-owner {
-    color: #1a1327; border-color: transparent;
-    background: linear-gradient(120deg, #ffd76a, #ff9d3c 60%, #ff6ec7);
+    color: #ff6b70; border-color: rgba(229, 72, 77, .55);
+    background: rgba(229, 72, 77, .14);
   }
   .id-chip.id-staff { color: #d9e6ff; border-color: rgba(96, 150, 255, .5); background: rgba(60, 110, 220, .22); }
   .id-chip.id-member { color: #cfe9d8; border-color: rgba(70, 200, 140, .42); background: rgba(40, 150, 105, .18); }
@@ -159,11 +189,13 @@
 </style>
 </head>
 <body>
-<header>
-  <span class="mark">BR</span>
-  <h1>B_RStudios<small>Roblox enhancement</small></h1>
-</header>
-<p class="sub">Applies on roblox.com game pages: server picking, badges, themes and playtime.</p>
+<div class="mast">
+  <header>
+    <span class="mark">BR</span>
+    <h1>B_RStudios<small>Roblox enhancement</small></h1>
+  </header>
+  <p class="sub">Server picking, badges, covers and playtime, applied on roblox.com itself.</p>
+</div>
 
 <div class="card ann" id="annCard" hidden>
   <p class="ann-text" id="annText"></p>
@@ -262,10 +294,19 @@
 </div>
 
 <div class="card">
-  <span class="lbl">Theme</span>
+  <span class="lbl">Profile cover</span>
   <div class="swatches" id="swatches"></div>
-  <label class="tog" style="margin-top:7px"><input type="checkbox" id="animatedTheme"> Animated banner</label>
-  <label class="tog"><input type="checkbox" id="globalTheme"> Tint all Roblox pages</label>
+  <div class="cover-custom">
+    <label class="mini-lbl" for="customCoverFrom">Custom</label>
+    <input type="color" id="customCoverFrom" value="#4c2fa8" aria-label="Custom cover colour one">
+    <input type="color" id="customCoverTo" value="#12b3a8" aria-label="Custom cover colour two">
+  </div>
+  <label class="tog" style="margin-top:7px"><input type="checkbox" id="animatedTheme"> Animated cover</label>
+  <label class="tog"><input type="checkbox" id="globalTheme"> Use it as the page background</label>
+  <label class="tog" style="display:block">
+    <span>Background strength</span>
+    <input type="range" id="themeOpacity" min="20" max="100" step="5" style="width:100%;margin-top:4px">
+  </label>
   <label class="tog"><input type="checkbox" id="trackPlaytime"> Track playtime</label>
 </div>
 

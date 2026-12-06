@@ -172,7 +172,7 @@
    * Anything the page shows is rendered from a resolved record, so a name
    * cannot be dressed up as the owner just by typing it. */
   const BADGE_META = {
-    owner: { label: "Owner", icon: "★", title: "Creator of the B_RStudios extension" },
+    owner: { label: "Owner", icon: "✓", title: "Creator of the B_RStudios extension" },
     staff: { label: "Staff", icon: "◆", title: "Staff in the B_RStudios group" },
     member: { label: "Member", icon: "●", title: "Member of the B_RStudios group" },
     verified: { label: "Verified", icon: "✓", title: "Verified Roblox account" },
@@ -261,6 +261,52 @@
     return S.servers;
   }
 
+  /* The same city table the popup, dashboard and worker use. `budget` is the
+   * round trip at which that city is the closest plausible match; it is an
+   * estimate, because Roblox never says which datacenter an instance runs in.
+   *
+   * Why this exists: Roblox's `ping` field is the latency *Roblox* reports for
+   * an instance. It is not this browser's ping to that instance, so sorting by
+   * it alone can happily hand you a server on the other side of the planet.
+   * Picking a location turns that number into a filter with a stated ceiling. */
+  const CITIES = [
+    ["auto", "Automatic", 0],
+    ["ams", "Amsterdam", 75],
+    ["fra", "Frankfurt", 45],
+    ["lon", "London", 105],
+    ["par", "Paris", 90],
+    ["sto", "Stockholm", 120],
+    ["waw", "Warsaw", 115],
+    ["iad", "Virginia", 140],
+    ["chi", "Chicago", 165],
+    ["lax", "Los Angeles", 215],
+    ["dfw", "Dallas", 185],
+    ["sgp", "Singapore", 240],
+    ["hnd", "Tokyo", 230],
+    ["syd", "Sydney", 265],
+    ["gru", "São Paulo", 200],
+    ["any", "Anywhere", 0],
+  ];
+
+  function cityRow(id) {
+    return CITIES.find((c) => c[0] === id) || null;
+  }
+
+  /* Ceiling for "acceptably near", in Roblox-reported ms.
+   *  - an explicit city uses that city's budget
+   *  - Automatic derives one from this browser's own measurement
+   *  - Anywhere means no ceiling at all */
+  function pingCeiling() {
+    const s = S.settings || {};
+    if (s.regionCity === "any") return 0;
+    const row = cityRow(s.regionCity);
+    if (row && row[2]) return row[2];
+    const base = S.latency?.median;
+    if (!base) return 0;
+    const factor = flag("autoCeilingFactor", 3.2);
+    return Math.max(160, Math.round(base * factor));
+  }
+
   function sortServers(list, mode) {
     const out = list.slice();
     switch (mode) {
@@ -275,6 +321,10 @@
     }
   }
 
+  /* Remembers how many servers the location rule hid, so the panel can say so
+   * instead of silently showing a short list. */
+  let lastHidden = { hidden: 0, ceiling: 0 };
+
   function filterServers(list) {
     const s = S.settings || {};
     let out = list.slice();
@@ -286,6 +336,20 @@
       const capped = out.filter((x) => x.maxPlayers <= s.maxPlayers || x.playing < s.maxPlayers);
       if (capped.length) out = capped;
     }
+
+    /* Location filter. Kept as "prefer, never empty": if every server is
+     * outside the ceiling we show the closest ones and say so, because an
+     * empty list would be worse than an honest short one. */
+    const ceiling = pingCeiling();
+    let hidden = 0;
+    if (ceiling) {
+      const near = out.filter((x) => x.ping == null || x.ping <= ceiling);
+      hidden = out.length - near.length;
+      if (near.length) out = near;
+      else hidden = 0;
+    }
+    lastHidden = { hidden, ceiling };
+
     return sortServers(out, s.sortMode);
   }
 
@@ -304,7 +368,27 @@
 
       const nearby = el("button", "brs-btn brs-btn-ghost", "Best ping");
       nearby.type = "button";
-      nearby.title = "Join the lowest-latency server right now";
+
+      /* Say where the pick is aimed instead of pretending the number is
+       * geography. Updated whenever the location changes. */
+      function refreshNearbyLabel() {
+        const s = S.settings || {};
+        const row = cityRow(s.regionCity);
+        if (s.regionCity === "any") {
+          nearby.title = "Join the instance Roblox reports the lowest ping for. No location limit.";
+          nearby.textContent = "Best ping";
+        } else if (row && row[2]) {
+          nearby.title = `Join the lowest-ping instance within ${row[2]} ms — your ${row[1]} ceiling. Server regions are estimated from that budget.`;
+          nearby.textContent = `Best near ${row[1]}`;
+        } else {
+          const ceiling = pingCeiling();
+          nearby.title = ceiling
+            ? `Join the lowest-ping instance within ${ceiling} ms, derived from your measured connection.`
+            : "Join the lowest-ping instance. Measure your connection once for a distance limit.";
+          nearby.textContent = "Best ping";
+        }
+      }
+      refreshNearbyLabel();
 
       bar.appendChild(btn);
       bar.appendChild(nearby);
@@ -321,17 +405,19 @@
         bar.classList.add("brs-busy");
         btn.disabled = true;
         nearby.disabled = true;
+        const randomLabel = "Random server";
         btn.textContent = "Finding…";
         const list = await loadServers(placeId);
         const pool = filterServers(list);
         bar.classList.remove("brs-busy");
         btn.disabled = false;
         nearby.disabled = false;
-        btn.textContent = "Random server";
+        btn.textContent = randomLabel;
+        refreshNearbyLabel();
 
         if (!pool.length) {
           btn.textContent = "No servers";
-          setTimeout(() => (btn.textContent = "Random server"), 2200);
+          setTimeout(() => (btn.textContent = randomLabel), 2200);
           return;
         }
 
@@ -340,13 +426,18 @@
             ? pool.slice().sort((a, b) => (a.ping ?? 9999) - (b.ping ?? 9999))[0]
             : pool[Math.floor(Math.random() * pool.length)];
 
-        btn.textContent = `${server.ping ?? "?"} ms · joining…`;
+        const where = cityRow(S.settings?.regionCity);
+        const tag = where && where[2] ? ` · ${where[1]} ~` : "";
+        btn.textContent = `${server.ping ?? "?"} ms${tag} · joining…`;
         join(placeId, server.id);
         api({ type: "sessionStart", placeId });
       }
 
       btn.addEventListener("click", () => pick("random"));
       nearby.addEventListener("click", () => pick("best"));
+      /* location changes elsewhere must show up on this button */
+      bar.dataset.nearby = "1";
+      S.refreshNearbyLabel = refreshNearbyLabel;
     });
   }
 
@@ -414,6 +505,10 @@
           <button class="brs-mini" type="button" data-refresh>Refresh</button>
         </div>
         <div class="brs-panel-controls">
+          <label class="brs-field">
+            <span class="brs-field-label">Near</span>
+            <select class="brs-select" data-city></select>
+          </label>
           <select class="brs-select" data-sort>
             <option value="ping">Lowest ping</option>
             <option value="smallest">Smallest first</option>
@@ -435,9 +530,24 @@
       panel.querySelector("[data-sort]").value = S.settings.sortMode;
       panel.querySelector("[data-full]").checked = !!S.settings.avoidFull;
 
+      const citySelect = panel.querySelector("[data-city]");
+      for (const [id, label] of CITIES) {
+        const o = document.createElement("option");
+        o.value = id;
+        o.textContent = label;
+        citySelect.appendChild(o);
+      }
+      citySelect.value = S.settings.regionCity || "auto";
+
       panel.querySelector("[data-sort]").addEventListener("change", async (e) => {
         S.settings.sortMode = e.target.value;
         await api({ type: "setSettings", patch: { sortMode: e.target.value } });
+        paint();
+      });
+      citySelect.addEventListener("change", async (e) => {
+        S.settings.regionCity = e.target.value;
+        await api({ type: "setSettings", patch: { regionCity: e.target.value } });
+        if (S.refreshNearbyLabel) S.refreshNearbyLabel();
         paint();
       });
       panel.querySelector("[data-full]").addEventListener("change", async (e) => {
@@ -446,6 +556,14 @@
         paint();
       });
       panel.querySelector("[data-refresh]").addEventListener("click", () => refresh(true));
+    } else {
+      /* a settings change may have moved the location while this panel was
+       * already mounted; keep the control honest without a re-render */
+      const citySelect = panel.querySelector("[data-city]");
+      if (citySelect && citySelect.value !== (S.settings.regionCity || "auto")) {
+        citySelect.value = S.settings.regionCity || "auto";
+      }
+      panel.querySelector("[data-sort]").value = S.settings.sortMode;
     }
 
     const list = panel.querySelector("[data-list]");
@@ -470,24 +588,24 @@
       for (const server of pool.slice(0, ROW_LIMIT)) list.appendChild(serverRow(server, placeId));
 
       count.textContent = `${pool.length} match${pool.length === 1 ? "" : "es"}`;
-      /* Describe the bands actually in force, including any remote tuning,
+      /* Describe the rule actually in force, including any remote tuning,
        * rather than restating shipped constants that may no longer apply. */
       const base = S.latency?.median;
-      if (base) {
-        const floor = flag("bandFloorMs", 40);
-        const near = flag("bandNearFactor", 0.6);
-        const mid = flag("bandMidFactor", 2.2);
-        const good = Math.max(base, base + Math.min(floor, Math.round(base * near)));
-        const midEdge = Math.max(good, Math.round(base * mid));
-        foot.textContent =
-          (pool.length > ROW_LIMIT ? `Showing ${ROW_LIMIT} of ${pool.length}. ` : "") +
-          `Your measured path: ~${base} ms. Green is within ${good - base} ms of it, amber up to ${midEdge}, red beyond.` +
-          " Roblox does not publish server datacenter regions.";
-      } else {
-        foot.textContent =
-          (pool.length > ROW_LIMIT ? `Showing ${ROW_LIMIT} of ${pool.length}. ` : "") +
-          "Ping comes from Roblox's own server list. Roblox does not publish server datacenter regions.";
-      }
+      const where = cityRow(S.settings?.regionCity);
+      const hiddenNote = lastHidden.hidden
+        ? ` ${lastHidden.hidden} further-away server${lastHidden.hidden === 1 ? "" : "s"} hidden by your location.`
+        : "";
+      const ceilingNote = lastHidden.ceiling
+        ? where && where[2]
+          ? ` Your ${where[1]} pick accepts up to ${lastHidden.ceiling} ms.`
+          : ` Automatic accepts up to ${lastHidden.ceiling} ms from your measured ${base ?? "—"} ms.`
+        : "";
+
+      foot.textContent =
+        (pool.length > ROW_LIMIT ? `Showing ${ROW_LIMIT} of ${pool.length}. ` : "") +
+        "Roblox reports each instance's ping; it does not publish server regions, so distance here is an estimate." +
+        ceilingNote +
+        hiddenNote;
     }
 
     async function refresh(force) {
@@ -544,15 +662,96 @@
     });
   }
 
-  /* ---------------- 4. Profile theme / global theme ---------------- */
-  const THEMES = {
-    aurora: "linear-gradient(120deg,#7c5cff,#19e0c8)",
-    ember: "linear-gradient(120deg,#ff7a45,#ff3d81)",
-    mono: "linear-gradient(120deg,#35354d,#a0a0bb)",
-    tide: "linear-gradient(120deg,#2b6cff,#58e1ff)",
-    neon: "linear-gradient(120deg,#ff2fd0,#2ff5ff)",
-    forest: "linear-gradient(120deg,#1f7a4d,#9be15d)",
+  /* ---------------- 4. Profile cover / page background ----------------
+   * Presets are pure CSS: a base gradient plus two soft blooms that drift at
+   * different speeds. Nothing is fetched, so an animated cover cannot break
+   * when a CDN is down, and no third-party image is rehosted. */
+  const COVER_PRESETS = {
+    aurora: {
+      label: "Aurora",
+      grad: "linear-gradient(135deg,#221a4d 0%,#4c2fa8 38%,#12b3a8 100%)",
+      bloom: "radial-gradient(60% 75% at 18% 22%, rgba(160,132,255,.85), transparent 68%)",
+      bloom2: "radial-gradient(55% 65% at 82% 74%, rgba(46,236,212,.72), transparent 70%)",
+    },
+    dusk: {
+      label: "Dusk",
+      grad: "linear-gradient(135deg,#2b1440 0%,#6d2a63 45%,#c14a5c 100%)",
+      bloom: "radial-gradient(58% 70% at 22% 30%, rgba(255,138,180,.7), transparent 68%)",
+      bloom2: "radial-gradient(50% 62% at 78% 72%, rgba(255,190,120,.6), transparent 70%)",
+    },
+    ocean: {
+      label: "Ocean",
+      grad: "linear-gradient(135deg,#08243f 0%,#0d5b7a 48%,#1fa9a0 100%)",
+      bloom: "radial-gradient(62% 74% at 20% 26%, rgba(72,196,255,.7), transparent 68%)",
+      bloom2: "radial-gradient(52% 66% at 80% 74%, rgba(64,240,208,.55), transparent 70%)",
+    },
+    ember: {
+      label: "Ember",
+      grad: "linear-gradient(135deg,#2a0d13 0%,#8a2b22 46%,#e08a3c 100%)",
+      bloom: "radial-gradient(58% 72% at 24% 24%, rgba(255,140,90,.72), transparent 68%)",
+      bloom2: "radial-gradient(52% 64% at 76% 76%, rgba(255,214,120,.55), transparent 70%)",
+    },
+    slate: {
+      label: "Slate",
+      grad: "linear-gradient(135deg,#181b26 0%,#333a52 50%,#5f6b8c 100%)",
+      bloom: "radial-gradient(60% 72% at 22% 30%, rgba(190,205,255,.5), transparent 68%)",
+      bloom2: "radial-gradient(54% 64% at 78% 72%, rgba(150,170,220,.45), transparent 70%)",
+    },
+    mono: {
+      label: "Mono",
+      grad: "linear-gradient(135deg,#111114 0%,#3a3a42 55%,#8d8d99 100%)",
+      bloom: "radial-gradient(58% 70% at 20% 28%, rgba(255,255,255,.42), transparent 68%)",
+      bloom2: "radial-gradient(52% 64% at 80% 72%, rgba(255,255,255,.24), transparent 70%)",
+    },
+    candy: {
+      label: "Candy",
+      grad: "linear-gradient(135deg,#3a1050 0%,#8f2d9e 44%,#ff7ab6 100%)",
+      bloom: "radial-gradient(58% 70% at 22% 26%, rgba(255,168,232,.7), transparent 68%)",
+      bloom2: "radial-gradient(52% 66% at 78% 74%, rgba(140,190,255,.55), transparent 70%)",
+    },
+    lime: {
+      label: "Lime",
+      grad: "linear-gradient(135deg,#0e2a12 0%,#2f6b23 46%,#a8d94a 100%)",
+      bloom: "radial-gradient(58% 70% at 22% 28%, rgba(206,255,130,.6), transparent 68%)",
+      bloom2: "radial-gradient(54% 66% at 78% 72%, rgba(120,235,190,.5), transparent 70%)",
+    },
   };
+  const COVER_KEYS = Object.keys(COVER_PRESETS);
+
+  /* Custom covers are hex colours only: no `url()`, no `var()`, no semicolons,
+   * so a value pasted into the settings cannot smuggle CSS or a remote fetch
+   * into a content script running on roblox.com. */
+  const COVER_CUSTOM_RE = /^#[0-9a-f]{6}$/i;
+
+  function customCover(from, to) {
+    if (!COVER_CUSTOM_RE.test(from || "") || !COVER_CUSTOM_RE.test(to || "")) return null;
+    return {
+      label: "Custom",
+      grad: `linear-gradient(135deg,${from} 0%,${to} 100%)`,
+      bloom: "radial-gradient(60% 72% at 20% 26%, rgba(255,255,255,.34), transparent 68%)",
+      bloom2: "radial-gradient(54% 66% at 80% 74%, rgba(255,255,255,.2), transparent 70%)",
+    };
+  }
+
+  /* Which preset a visitor actually sees: their own choice when the extension
+   * allows per-user covers, the profile's public pick otherwise. */
+  function coverFor(s, userId) {
+    if (s.coverMode === "custom") {
+      const c = customCover(s.customCoverFrom, s.customCoverTo);
+      if (c) return c;
+    }
+    const chosen = COVER_PRESETS[s.profileTheme];
+    if (chosen) return chosen;
+    if (userId != null) return COVER_PRESETS[COVER_KEYS[userId % COVER_KEYS.length]];
+    return COVER_PRESETS.aurora;
+  }
+
+  function setCoverVars(node, cover, staticMotion) {
+    node.style.setProperty("--brs-grad", cover.grad);
+    node.style.setProperty("--brs-bloom", cover.bloom);
+    node.style.setProperty("--brs-bloom2", cover.bloom2);
+    node.classList.toggle("brs-static", !!staticMotion);
+  }
 
   function applyThemes() {
     const s = S.settings;
@@ -560,47 +759,63 @@
 
     document.documentElement.style.setProperty("--brs-accent", s.accent);
 
-    /* global tint behind Roblox pages */
-    let tint = document.getElementById("brs-global");
-    if (s.globalTheme) {
-      if (!tint) {
-        tint = document.createElement("div");
-        tint.id = "brs-global";
-        document.body.appendChild(tint);
+    /* Page background. Roblox paints its own <body> white (measured), so an
+     * overlay at z-index 0 would sit on top of text. Instead the gradient is
+     * painted as the real page background and <body> is made transparent for
+     * the duration, with a negative-z layer carrying the drifting blooms.
+     * Turning it off restores the class and Roblox's own background. */
+    const root = document.documentElement;
+    const wantsBackdrop = !!s.globalTheme;
+    root.classList.toggle("brs-has-bg", wantsBackdrop);
+
+    let backdrop = document.getElementById("brs-global");
+    if (wantsBackdrop) {
+      const cover = coverFor(s, S.identity?.userId ?? null);
+      if (!backdrop) {
+        backdrop = el("div");
+        backdrop.id = "brs-global";
+        backdrop.setAttribute("aria-hidden", "true");
+        document.body.insertBefore(backdrop, document.body.firstChild);
       }
-      const alpha = Math.max(0.05, s.themeOpacity / 100) * 0.22;
-      tint.style.background = THEMES[s.profileTheme] || THEMES.aurora;
-      tint.style.opacity = String(alpha);
-    } else if (tint) {
-      tint.remove();
+      setCoverVars(backdrop, cover, !s.animatedTheme);
+      root.style.setProperty("--brs-page-grad", cover.grad);
+      const alpha = Math.max(0.06, Math.min(1, s.themeOpacity / 100));
+      backdrop.style.opacity = String(alpha);
+    } else {
+      if (backdrop) backdrop.remove();
+      root.style.removeProperty("--brs-page-grad");
     }
 
-    /* banner on the profile page */
+    /* cover on the profile page */
     const isProfile = /\/users\/\d+\/profile/.test(location.pathname);
-    if (!isProfile) return;
-
+    const header = isProfile ? document.querySelector(sel("profileHeader")) : null;
     const existing = document.getElementById("brs-banner");
-    const header = document.querySelector(sel("profileHeader"));
-    if (!header) return;
-
-    if (existing) {
-      existing.style.background = THEMES[s.profileTheme] || THEMES.aurora;
-      existing.classList.toggle("brs-anim", !!s.animatedTheme);
+    if (!header) {
+      if (existing) existing.remove();
       return;
     }
 
-    const banner = el("div", "brs-banner" + (s.animatedTheme ? " brs-anim" : ""));
-    banner.id = "brs-banner";
-    banner.style.background = THEMES[s.profileTheme] || THEMES.aurora;
-    header.style.position = "relative";
-    /* the banner sits behind the avatar/name block, so give the header room
-     * for it rather than letting it cover them */
-    header.classList.add("brs-has-banner");
-    header.insertBefore(banner, header.firstChild);
+    const cover = coverFor(s, userIdFromUrl());
+    if (existing) {
+      setCoverVars(existing, cover, !s.animatedTheme);
+    } else {
+      const banner = el("div", "brs-banner");
+      banner.id = "brs-banner";
+      setCoverVars(banner, cover, !s.animatedTheme);
+      header.style.position = "relative";
+      /* the cover sits behind the avatar/name block, so the header reserves
+       * room for it rather than letting artwork cover the text */
+      header.classList.add("brs-has-banner");
+      header.insertBefore(banner, header.firstChild);
+    }
 
     if (s.discordTag) {
-      const tag = el("span", "brs-discord", "discord: " + s.discordTag);
-      header.appendChild(tag);
+      let tag = header.querySelector(".brs-discord");
+      if (!tag) {
+        tag = el("span", "brs-discord");
+        header.appendChild(tag);
+      }
+      tag.textContent = "discord: " + s.discordTag;
     }
   }
 
@@ -616,25 +831,38 @@
     const header = document.querySelector(sel("profileHeader"));
     if (!header) return;
 
-    /* anchor the row under the name, inside the header when possible */
+    /* The name node is the anchor: badges follow it inline, the way Roblox's
+     * own Verified and Plus marks do, instead of stacking a row underneath. */
     const nameNode =
       header.querySelector(sel("profileName")) ||
       header.querySelector("h1") ||
       header.querySelector(".text-name");
+    if (!nameNode || !nameNode.parentElement) return;
 
     let holder = header.querySelector(".brs-idholder");
     if (!holder) {
-      holder = el("div", "brs-idholder");
-      if (nameNode && nameNode.parentElement) nameNode.parentElement.insertBefore(holder, nameNode.nextSibling);
-      else header.appendChild(holder);
+      holder = el("span", "brs-idholder");
     }
+    /* Put the chips *inside* the name element and make that element a flex
+     * row. `h1` is a block by default, so a sibling span always wrapped to
+     * the next line — which is exactly the "row under the name" look. */
+    if (holder.parentElement !== nameNode) nameNode.appendChild(holder);
+    nameNode.classList.add("brs-name-line");
 
-    if (holder.dataset.user === String(userId) && holder.childElementCount) return;
+    /* The render key includes the presence flag: the "Extension" chip depends
+     * on the presence list, which usually arrives *after* the profile has
+     * already been painted. Keying only on the user id meant that late change
+     * was ignored and the chip never appeared. */
+    const known =
+      S.presence.some((u) => u.userId === userId) || S.identity?.userId === userId;
+    const key = `${userId}:${known ? "k" : "-"}`;
+    if (holder.dataset.key === key && holder.childElementCount) return;
+    holder.dataset.key = key;
     holder.dataset.user = String(userId);
 
     /* ask once per user per page load */
     if (!identityCache.has(userId)) {
-      holder.innerHTML = `<span class="brs-idrow-loading">Checking Roblox…</span>`;
+      holder.innerHTML = `<span class="brs-idrow-loading">checking…</span>`;
       const res = await api({ type: "identityFor", userId });
       identityCache.set(userId, res.ok && res.identity ? res.identity : null);
     }
@@ -650,22 +878,28 @@
       return;
     }
 
-    holder.appendChild(badgeRow(id.badges));
+    /* If Roblox already renders its own verification next to this name,
+     * ours would be a duplicate blue tick. Detect it rather than guessing. */
+    const nativeBadge = header.querySelector(
+      "[class*='verified'], [class*='verification'], img[alt*='erified' i], [aria-label*='erified' i]"
+    );
+    header.classList.toggle("brs-has-native-badge", !!nativeBadge);
 
-    /* the "uses this extension" mark: an account is a known user when the
-     * presence list has seen it, or when it is the signed-in account */
-    const known = S.presence.some((u) => u.userId === id.userId) || S.identity?.userId === id.userId;
+    /* Order matters visually: the seal-like marks first, then group/role
+     * chips. `user` is implied by the Extension chip, so it is dropped. */
+    const shown = id.badges.filter((b) => b !== "user");
+    if (id.owner) holder.appendChild(badgeChip("owner"));
+
+    const rest = shown.filter((b) => b !== "owner");
+    if (rest.length) holder.appendChild(badgeRow(rest));
+
+    /* the "uses this extension" mark, using the `known` computed above */
     if (known) {
       const chip = badgeChip("early");
       chip.title = "Uses the B_RStudios extension";
       chip.querySelector("b").textContent = "Extension";
       chip.querySelector("i").textContent = "◈";
       holder.appendChild(chip);
-    }
-
-    if (id.owner) {
-      const note = el("span", "brs-owner-note", "Creator of this extension");
-      holder.appendChild(note);
     }
   }
 

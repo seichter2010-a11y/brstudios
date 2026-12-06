@@ -71,6 +71,15 @@
   border-bottom: 1px solid rgba(255, 255, 255, 0.09);
 }
 .brs-panel-controls .brs-select { flex: 1 1 auto; min-width: 0; }
+.brs-field { display: inline-flex; align-items: center; gap: 5px; flex: 0 1 auto; min-width: 0; }
+.brs-field-label {
+  font-size: 9px;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: #8b8ba4;
+  flex: 0 0 auto;
+}
+.brs-field .brs-select { flex: 1 1 auto; min-width: 0; max-width: 132px; }
 .brs-count { font-size: 10px; color: #8b8ba4; }
 .brs-srv-list { display: flex; flex-direction: column; }
 .brs-srv-list.brs-loading { opacity: 0.45; }
@@ -212,22 +221,33 @@
 [class*="game-card-container"]:hover .brs-quick { opacity: 1; transform: translateY(0); }
 
 /* ---------- identity badges ---------- */
-/* The badge row sits on the host page, whose background may be light. Like
- * the server panel, it carries its own dark surface so the chips stay
- * readable instead of relying on the page's theme. */
+/* Badges sit inline, directly after the profile name, the way Roblox's own
+ * Verified and Plus marks do. No dark slab behind them: they inherit the
+ * header's text colour and only carry a faint glass fill, so they read on
+ * Roblox's light and dark themes without looking bolted on. */
 .brs-idholder {
   display: inline-flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 6px;
-  margin: 8px 0 0;
-  padding: 5px 8px;
-  border-radius: 9px;
-  background: rgba(18, 18, 26, 0.94);
-  border: 1px solid rgba(255, 255, 255, 0.11);
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
+  gap: 5px;
+  margin: 0 0 0 8px;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
   vertical-align: middle;
   max-width: 100%;
+}
+/* The name element holds the chips as its last children, so make it a wrapping
+ * flex row. Without this an h1 is a block and the chips always drop to a new
+ * line, which is the "badge row under the name" look we are replacing. */
+h1.brs-name-line,
+.brs-name-line {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  row-gap: 4px;
 }
 .brs-idrow {
   display: inline-flex;
@@ -235,55 +255,86 @@
   flex-wrap: wrap;
   gap: 4px;
 }
-.brs-idrow-loading { font: 500 11px/1.4 system-ui, sans-serif; color: #8b8ba4; }
+.brs-idrow-loading {
+  font: 500 11px/1.4 system-ui, sans-serif;
+  color: currentColor;
+  opacity: 0.55;
+}
 .brs-idbadge {
   display: inline-flex;
   align-items: center;
-  gap: 3px;
+  gap: 4px;
   flex: 0 0 auto;
-  padding: 1px 6px 1px 5px;
+  padding: 1px 7px 1px 6px;
   border-radius: 999px;
-  font: 600 10px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  border: 1px solid rgba(140, 140, 175, 0.45);
-  background: rgba(20, 20, 30, 0.55);
-  color: #cfcfe2;
+  font: 600 10.5px/1.7 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  border: 1px solid rgba(128, 128, 160, 0.45);
+  background: rgba(128, 128, 160, 0.14);
+  color: inherit;
   white-space: nowrap;
+  vertical-align: middle;
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
 }
 .brs-idbadge i { font-style: normal; font-size: 9.5px; line-height: 1; opacity: 0.95; flex: 0 0 auto; }
-.brs-idbadge b { font-weight: 600; letter-spacing: 0.01em; flex: 0 0 auto; }
+.brs-idbadge b { font-weight: 650; letter-spacing: 0.01em; flex: 0 0 auto; }
+
+/* The owner mark is a red verification seal, deliberately the same shape as
+ * Roblox's blue one but red, with a short label so its meaning is obvious. */
 .brs-idb-owner {
-  color: #1a1327;
-  border-color: transparent;
-  background: linear-gradient(120deg, #ffd76a, #ff9d3c 60%, #ff6ec7);
-  box-shadow: 0 0 0 1px rgba(255, 210, 120, 0.35), 0 2px 10px rgba(255, 170, 70, 0.28);
+  border-color: rgba(229, 72, 77, 0.55);
+  background: rgba(229, 72, 77, 0.14);
+  color: #ff6b70;
+  padding-left: 3px;
 }
-.brs-idb-owner b { font-weight: 800; }
+.brs-idb-owner b { font-weight: 800; letter-spacing: 0.02em; }
+.brs-idb-owner i,
+.brs-idb-verified i {
+  display: inline-grid;
+  place-items: center;
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  font-size: 8.5px;
+  font-weight: 900;
+  color: #fff;
+  text-shadow: none;
+}
+.brs-idb-owner i { background: linear-gradient(160deg, #ff5a5f, #c31f26); box-shadow: 0 0 0 1px rgba(255, 90, 95, 0.35); }
+.brs-idb-verified {
+  border-color: rgba(56, 152, 236, 0.5);
+  background: rgba(56, 152, 236, 0.12);
+  color: #4aa8ef;
+  padding-left: 3px;
+}
+.brs-idb-verified i { background: linear-gradient(160deg, #4aa8ef, #1f6fd0); }
+
 .brs-idb-staff {
-  color: #d9e6ff;
-  border-color: rgba(96, 150, 255, 0.5);
-  background: rgba(60, 110, 220, 0.22);
+  color: #6f9bff;
+  border-color: rgba(96, 150, 255, 0.45);
+  background: rgba(60, 110, 220, 0.14);
 }
 .brs-idb-member {
-  color: #cfe9d8;
-  border-color: rgba(70, 200, 140, 0.42);
-  background: rgba(40, 150, 105, 0.18);
-}
-.brs-idb-verified {
-  color: #bfefff;
-  border-color: rgba(80, 200, 255, 0.45);
-  background: rgba(35, 140, 200, 0.2);
+  color: #3fbf87;
+  border-color: rgba(70, 200, 140, 0.4);
+  background: rgba(40, 150, 105, 0.12);
 }
 .brs-idb-early {
-  color: #e3d7ff;
-  border-color: rgba(160, 120, 255, 0.45);
-  background: rgba(110, 70, 220, 0.2);
+  color: #a78bfa;
+  border-color: rgba(160, 120, 255, 0.4);
+  background: rgba(110, 70, 220, 0.12);
 }
-.brs-idb-user { color: #b9b9d0; }
+.brs-idb-user { opacity: 0.9; }
 .brs-owner-note {
   font: 600 10px/1.5 system-ui, sans-serif;
-  color: #ffcf7a;
+  color: #ff6b70;
+  opacity: 0.85;
   letter-spacing: 0.02em;
+  white-space: nowrap;
 }
+/* Roblox's own badge already covers "verified" on some accounts; when we spot
+ * it in the header we drop ours so the name does not get two blue checks. */
+.brs-has-native-badge .brs-idb-verified { display: none; }
 
 /* ---------- presence card ---------- */
 .brs-presence {
@@ -348,41 +399,112 @@
   color: #7d7d95;
 }
 
-/* ---------- global tint ---------- */
+/* ---------- page background ----------
+ * Measured: roblox.com's <body> is plain white. Putting a layer on top would
+ * cover the site, so instead <html> carries the gradient and <body> is made
+ * transparent while the setting is on. `#brs-global` holds only the drifting
+ * blooms, behind everything, and its opacity is the strength slider. */
+html.brs-has-bg {
+  background: var(--brs-page-grad, linear-gradient(135deg, #221a4d, #4c2fa8 45%, #12b3a8)) !important;
+  background-attachment: fixed !important;
+  min-height: 100%;
+}
+html.brs-has-bg body,
+html.brs-has-bg #rbx-body,
+html.brs-has-bg .rbx-body {
+  background-color: transparent !important;
+}
+html.brs-has-bg #themed-background:not(.hidden) {
+  display: none !important;
+}
+
 #brs-global {
   position: fixed;
   inset: 0;
-  z-index: 0;
+  z-index: -1;
   pointer-events: none;
-  mix-blend-mode: soft-light;
+  overflow: hidden;
+  /* a faint veil keeps Roblox's own text readable on the brighter presets */
+  background: rgba(7, 7, 14, 0.3);
 }
 
-/* ---------- profile banner ---------- */
-/* The banner is painted behind the header content. Roblox's header has no
- * reserved space for it, so the class below adds padding instead of letting
- * the gradient sit on top of the avatar and name. */
+/* ---------- profile banner ----------
+ * A full-bleed cover behind the avatar/name block. Layers are painted by CSS
+ * only: a base gradient plus one or two soft light blooms that drift, which
+ * reads as a live wallpaper instead of a flat colour strip. */
 .profile-header.brs-has-banner,
 [class*="profile-header"].brs-has-banner,
 #profile-header.brs-has-banner {
-  padding-top: 128px;
+  /* !important because Roblox sets header padding inline in places, and an
+   * inline `padding` would otherwise cancel the space the cover needs */
+  padding-top: 150px !important;
 }
 .brs-banner {
   position: absolute;
   inset: 0 0 auto 0;
-  height: 118px;
-  border-radius: 8px 8px 0 0;
+  height: 140px;
+  border-radius: 10px 10px 0 0;
   pointer-events: none;
   overflow: hidden;
   z-index: 0;
+  background: #1b1b2b;
+  /* keep header text legible over any artwork */
+  box-shadow: inset 0 -46px 46px -30px rgba(4, 4, 10, 0.55);
 }
-.brs-banner.brs-anim::after {
+.brs-banner::before,
+.brs-banner::after {
   content: "";
   position: absolute;
-  inset: -60%;
-  background: conic-gradient(from 0deg, transparent, rgba(255, 255, 255, 0.45), transparent 42%);
-  animation: brs-spin 8s linear infinite;
+  inset: -30%;
+  pointer-events: none;
 }
-@keyframes brs-spin { to { transform: rotate(360deg); } }
+/* base wash, always present */
+.brs-banner { background-image: var(--brs-grad, linear-gradient(120deg, #7c5cff, #19e0c8)); }
+/* bloom 1: slow drift */
+.brs-banner::before {
+  background: var(--brs-bloom, radial-gradient(60% 70% at 20% 30%, rgba(255, 255, 255, 0.4), transparent 70%));
+  opacity: 0.55;
+  animation: brs-drift 22s ease-in-out infinite alternate;
+  will-change: transform;
+}
+/* bloom 2: counter-drift, slower and fainter, breaks any visible repetition */
+.brs-banner::after {
+  background: var(--brs-bloom2, radial-gradient(50% 60% at 80% 70%, rgba(255, 255, 255, 0.3), transparent 70%));
+  opacity: 0.4;
+  animation: brs-drift-2 31s ease-in-out infinite alternate;
+  will-change: transform;
+}
+.brs-banner.brs-static::before,
+.brs-banner.brs-static::after { animation: none; }
+
+@keyframes brs-drift {
+  0%   { transform: translate3d(-6%, -4%, 0) scale(1); }
+  50%  { transform: translate3d(4%, 3%, 0) scale(1.12); }
+  100% { transform: translate3d(9%, -6%, 0) scale(1.05); }
+}
+@keyframes brs-drift-2 {
+  0%   { transform: translate3d(7%, 5%, 0) scale(1.1); }
+  50%  { transform: translate3d(-4%, -6%, 0) scale(1); }
+  100% { transform: translate3d(-9%, 4%, 0) scale(1.16); }
+}
+/* the page backdrop reuses the same two blooms, much larger and gentler */
+#brs-global::before,
+#brs-global::after {
+  content: "";
+  position: absolute;
+  inset: -25%;
+  pointer-events: none;
+}
+#brs-global::before {
+  background: var(--brs-bloom, radial-gradient(60% 70% at 20% 30%, rgba(124, 92, 255, 0.5), transparent 70%));
+  animation: brs-drift 40s ease-in-out infinite alternate;
+}
+#brs-global::after {
+  background: var(--brs-bloom2, radial-gradient(50% 60% at 80% 70%, rgba(25, 224, 200, 0.42), transparent 70%));
+  animation: brs-drift-2 55s ease-in-out infinite alternate;
+}
+#brs-global.brs-static::before,
+#brs-global.brs-static::after { animation: none; }
 
 .brs-discord {
   position: absolute;
@@ -404,6 +526,9 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .brs-banner.brs-anim::after { animation: none; }
+  .brs-banner::before,
+  .brs-banner::after,
+  #brs-global::before,
+  #brs-global::after { animation: none; }
   .brs-quick { transition: none; }
 }

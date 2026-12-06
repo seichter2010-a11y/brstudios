@@ -54,6 +54,9 @@ const DEFAULTS = {
   presence: true,
   autoUpdateCheck: true,
   profileTheme: "aurora",
+  coverMode: "preset",
+  customCoverFrom: "#4c2fa8",
+  customCoverTo: "#12b3a8",
   animatedTheme: true,
   globalTheme: false,
   themeOpacity: 100,
@@ -130,20 +133,20 @@ function bandFor(ms) {
  * suggested city never disagrees between surfaces. The budget is the round
  * trip at which that city is the closest plausible match. */
 const CITY_BUDGETS = [
-  ["fra", 45],
   ["ams", 75],
-  ["par", 90],
+  ["fra", 45],
   ["lon", 105],
-  ["waw", 115],
+  ["par", 90],
   ["sto", 120],
+  ["waw", 115],
   ["iad", 140],
   ["chi", 165],
-  ["dfw", 185],
-  ["gru", 200],
   ["lax", 215],
-  ["hnd", 230],
+  ["dfw", 185],
   ["sgp", 240],
+  ["hnd", 230],
   ["syd", 265],
+  ["gru", 200],
 ];
 
 function cityFor(ms) {
