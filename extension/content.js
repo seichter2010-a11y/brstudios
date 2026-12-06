@@ -59,6 +59,33 @@
     return SEL_DEFAULTS[name] || "";
   }
 
+  /* Selector resolution that cannot take the UI down.
+   * The signed remote config can override a selector, which is the point — but
+   * that also means a published override can go stale when Roblox renames an
+   * element. A stale `profileName` matched nothing, so `sel()` returned it and
+   * every badge silently disappeared even though the shipped defaults were
+   * correct. So: try the remote selector, and if it finds nothing, fall through
+   * to the built-in one. Remote config stays authoritative when it works. */
+  function queryFirst(name, root) {
+    const scope = root || document;
+    const remote = S.remote?.selectors?.[name];
+    if (typeof remote === "string" && remote.trim()) {
+      try {
+        const hit = scope.querySelector(remote);
+        if (hit) return hit;
+      } catch {
+        /* an unusable selector must not throw away the defaults */
+      }
+    }
+    const fallback = SEL_DEFAULTS[name];
+    if (!fallback) return null;
+    try {
+      return scope.querySelector(fallback);
+    } catch {
+      return null;
+    }
+  }
+
   function flag(name, fallback) {
     const value = S.remote?.features?.[name];
     /* Tuning numbers (band factors, floors) are part of the same signed config,
@@ -849,7 +876,7 @@
       }
       return;
     }
-    const header = document.querySelector(sel("profileHeader"));
+    const header = queryFirst("profileHeader");
     if (!header) {
       if (existing) existing.remove();
       return;
@@ -872,7 +899,7 @@
     if (s.discordTag) {
       /* The cover is skipped on the modern profile layout, but the Discord tag
        * is not: it belongs next to the name wherever that is. */
-      const tagHost = header || document.querySelector(sel("profileHeader"));
+      const tagHost = header || queryFirst("profileHeader");
       let tag = tagHost ? tagHost.querySelector(".brs-discord") : null;
       if (!tag && tagHost) {
         tag = el("span", "brs-discord");
@@ -891,13 +918,13 @@
     const userId = userIdFromUrl();
     if (!userId) return;
 
-    const header = document.querySelector(sel("profileHeader"));
+    const header = queryFirst("profileHeader");
     if (!header) return;
 
     /* The name node is the anchor: badges follow it inline, the way Roblox's
      * own Verified and Plus marks do, instead of stacking a row underneath. */
     const nameNode =
-      header.querySelector(sel("profileName")) ||
+      queryFirst("profileName", header) ||
       header.querySelector("h1") ||
       header.querySelector(".text-name");
     if (!nameNode || !nameNode.parentElement) return;

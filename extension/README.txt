@@ -54,13 +54,15 @@ name, so nothing sits underneath your profile header.
 
 UPDATES
 -------
-Version 3.4.0 puts the badges inline again. Roblox moved the profile name to a
-new element (`#profile-header-title-container-name`), so the old selector stopped
-matching and no badges appeared at all. The profile-only online card is gone with
-it, and the cover no longer paints a strip across the header on the new layout.
-Version 3.3.0 made the page background readable. Version 3.2.0 added animated
-covers, a choosable page background and the city-based server filter. The signed
-release channel from 3.1.0 is unchanged.
+Version 3.5.0 fixes badges disappearing again. The signed remote config still
+published the old profile-name selector, and because a published selector was
+used even when it matched nothing, it overrode the corrected built-in one. Remote
+selectors are now a first attempt: if one finds nothing, the built-in selector is
+used, so a stale config degrades instead of hiding the feature.
+Version 3.4.0 moved the badges inline on Roblox's current profile layout and
+removed the profile-only online card. Version 3.3.0 made the page background
+readable. Version 3.2.0 added animated covers, a choosable page background and
+the city-based server filter. The signed release channel from 3.1.0 is unchanged.
 The extension cannot rewrite its own files: browsers forbid remote code
 execution and writes into an extension's install folder. What it does instead:
 
