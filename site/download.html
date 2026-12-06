@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Download — B_RStudios</title>
+<meta name="description" content="Download the free B_RStudios extension for roblox.com. Measured-ping servers, identity badges and themes. No account, no subscription.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%237c5cff'/%3E%3Ctext x='32' y='43' font-family='Segoe UI,sans-serif' font-size='23' font-weight='700' fill='%230b0b12' text-anchor='middle'%3EBR%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<canvas id="glow" aria-hidden="true"></canvas>
+
+<header class="nav">
+  <div class="wrap nav-in">
+    <a class="brand" href="index.html"><span class="logo">BR</span><span>B_RStudios<small>Roblox Extension</small></span></a>
+    <nav class="nav-links">
+      <a href="index.html">Overview</a>
+      <a href="features.html">Features</a>
+      <a href="free.html">Free</a>
+      <a href="dashboard.html">Dashboard</a>
+      <a href="download.html">Download</a>
+    </nav>
+    <div class="nav-right">
+      <div class="bgpick" id="bgPick">
+        <button class="btn ghost small" id="bgPickBtn" type="button" aria-haspopup="true" aria-expanded="false">Background</button>
+        <div class="bgpick-menu" id="bgPickMenu" hidden></div>
+      </div>
+      <button class="btn ghost small" id="themeBtn" type="button">Light</button>
+      <a class="btn primary small" href="#get">Get the file</a>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="hero" style="padding-bottom:10px">
+    <div class="wrap">
+      <div class="pill-tag"><i></i>Version <span id="zipVersion">3.1.0</span> · free · no account</div>
+      <h1 style="font-size:clamp(30px,4.4vw,44px)">Download the extension.</h1>
+      <p class="lead">
+        One ZIP. Unzip it, load it once into Chrome, Edge or Brave, and the new UI appears on
+        roblox.com game pages and profiles. Nothing is charged and nothing is unlocked later.
+      </p>
+      <div class="hero-actions" id="get">
+        <a class="btn primary big" id="zipLink" href="B_RStudios-extension.zip" download>Download ZIP</a>
+        <a class="btn ghost big" href="dashboard.html">Set up settings first</a>
+      </div>
+      <p class="meta-line" id="zipMeta" style="margin-top:9px"></p>
+      <div class="trust">
+        <span><svg viewBox="0 0 24 24"><path d="M4 12.5 9 17.5 20 6.5"/></svg>No Roblox client changes</span>
+        <span><svg viewBox="0 0 24 24"><path d="M4 12.5 9 17.5 20 6.5"/></svg>No session cookie read</span>
+        <span><svg viewBox="0 0 24 24"><path d="M4 12.5 9 17.5 20 6.5"/></svg>Source readable</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" style="padding-top:12px">
+    <div class="wrap">
+      <div class="cards" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr))">
+        <div class="card">
+          <div class="eyebrow">File</div>
+          <h3 id="fileCardName">B_RStudios-extension-3.1.0.zip</h3>
+          <p>Manifest V3. Chrome, Edge, Brave and other Chromium browsers, version 111 or newer.</p>
+          <p class="hashline" id="fileCardHash" style="margin-top:6px"></p>
+        </div>
+        <div class="card">
+          <div class="eyebrow">Contents</div>
+          <h3>What is inside</h3>
+          <p>The extension folder exactly as it runs: manifest, content script, page-world bridge, popup and icons.</p>
+        </div>
+        <div class="card">
+          <div class="eyebrow">Cost</div>
+          <h3>Free, permanently</h3>
+          <p>No licence key, no trial timer, no billing code anywhere in the package.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="eyebrow">Install</div>
+        <h2>Four steps, under a minute.</h2>
+        <p>Chrome and Edge will not install an unpacked extension by double-clicking it — that is a browser rule, not a limitation of this file.</p>
+      </div>
+
+      <div class="steps">
+        <div class="step">
+          <h3>Download and unzip</h3>
+          <p>Save the ZIP, then extract it. You should end up with a folder containing <code>manifest.json</code>.</p>
+        </div>
+        <div class="step">
+          <h3>Open the extensions page</h3>
+          <p>Go to <code>chrome://extensions</code> in Chrome, or <code>edge://extensions</code> in Edge.</p>
+        </div>
+        <div class="step">
+          <h3>Turn on Developer mode</h3>
+          <p>The switch is in the top-right corner. This is required for any extension installed from a file rather than a store.</p>
+        </div>
+        <div class="step">
+          <h3>Load unpacked</h3>
+          <p>Click <b>Load unpacked</b> and select the unzipped folder. The B_RStudios card appears in the list.</p>
+        </div>
+      </div>
+
+      <div class="note warn" style="margin-top:18px">
+        Chrome shows a warning that unpacked extensions can access your data. That warning is
+        standard for every extension loaded this way. This one requests only Roblox's public
+        APIs, storage, and an optional host you choose yourself.
+      </div>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="eyebrow">After installing</div>
+        <h2>Things to do once.</h2>
+      </div>
+      <div class="cards">
+        <div class="card">
+          <div class="ico"><svg viewBox="0 0 24 24"><path d="M4 18h16M7 14v4M12 9v9M17 5v13"/></svg></div>
+          <h3>Measure your connection</h3>
+          <p>Open the popup and press <b>Measure</b>. It times real round trips from your browser to Roblox, then colours server rows against your own result.</p>
+        </div>
+        <div class="card">
+          <div class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 3 2.6 15 0 18M12 3c-2.6 3-2.6 15 0 18"/></svg></div>
+          <h3>Pick your city</h3>
+          <p>Roblox's ping number says nothing about where the server is, so set a city to cap how far away a joining server may be — or leave it on <b>Anywhere</b>.</p>
+        </div>
+        <div class="card">
+          <div class="ico"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M3 9h18"/><circle cx="8" cy="6.5" r="1"/></svg></div>
+          <h3>Pick a cover</h3>
+          <p>Choose one of eight animated covers or any two colours of your own, and switch on <b>Use it as the page background</b> if you want it behind all of Roblox.</p>
+        </div>
+        <div class="card">
+          <div class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg></div>
+          <h3>Detect your account</h3>
+          <p>Press <b>Detect account</b> while signed in to roblox.com. Your badges are worked out from public Roblox data, so the owner badge only shows on the real owner.</p>
+        </div>
+        <div class="card">
+          <div class="ico"><svg viewBox="0 0 24 24"><path d="M12 3v12m0 0 4-4m-4 4-4-4M4 19h16"/></svg></div>
+          <h3>Applying your dashboard settings</h3>
+          <p>Copy the sync code from the dashboard and paste it into the popup. It carries preferences only — never playtime, never account details.</p>
+        </div>
+        <div class="card">
+          <div class="ico"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg></div>
+          <h3>Seeing other players</h3>
+          <p>Presence needs one shared address. Point every install's <b>Host</b> at the same B_RStudios server and each player appears in the online list.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="wrap">
+      <div class="card">
+        <div class="eyebrow">Updates</div>
+        <h3 style="font-size:15px;margin-bottom:8px">How updating actually works</h3>
+        <p style="margin-bottom:10px">
+          A browser will not let an extension rewrite its own files, so no unpacked install can patch
+          itself silently. What this build does instead: it reads a <b>signed</b> release file from your
+          host, so new remote settings — DOM selectors, feature flags, tuning, announcements — apply
+          without reinstalling anything. A new build of the code still takes one manual step, and the
+          popup tells you exactly when and shows the verified download.
+        </p>
+        <ul class="plan-list" style="margin-bottom:14px">
+          <li><b>Remote settings</b> — applied on the next check. Roblox markup changes get fixed without a new download.</li>
+          <li><b>New build</b> — the popup shows the version, the notes and the signed hash, checks the file before offering it, then reloads the extension for you.</li>
+          <li><b>Tampered feed</b> — the signature is verified with a public key inside the extension. Anything unsigned is refused and shown as unverified.</li>
+        </ul>
+        <p class="note">
+          The file to verify is <code>/dist/release/update.json</code>. The matching public key is in
+          <code>lib/verify.js</code>, so you can check it yourself.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="wrap">
+      <div class="card">
+        <div class="eyebrow">Honest limits</div>
+        <h3 style="font-size:15px;margin-bottom:8px">What the ZIP cannot do</h3>
+        <ul class="plan-list" style="margin-bottom:14px">
+          <li class="off">It cannot silently replace its own code. Chromium forbids remote code execution and writes into the install folder, so a new build needs the reload the popup offers.</li>
+          <li class="off">It cannot name a server's datacenter. Roblox only publishes ping, so that is what the UI ranks.</li>
+          <li class="off">It cannot unlock Roblox Plus, Robux, or anything that normally requires a purchase.</li>
+          <li class="off">It does not read your <code>.ROBLOSECURITY</code> cookie. Sign-in state is asked for through Roblox's own endpoint.</li>
+        </ul>
+        <p class="note">
+          Roblox changes its website markup from time to time. If a piece of the UI stops
+          appearing, the extension code in the ZIP is the source of truth and is plain,
+          unminified JavaScript.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="wrap">
+      <div class="section-head"><div class="eyebrow">Questions</div><h2>Short answers</h2></div>
+      <div class="cards">
+        <div class="card"><h3>Is this on a store?</h3><p>Not yet — it is distributed as a download here. That is why the install steps mention Developer mode.</p></div>
+        <div class="card"><h3>Will it break Roblox?</h3><p>No. It only adds elements to pages in your browser and calls Roblox's own public endpoints.</p></div>
+        <div class="card"><h3>Where do settings live?</h3><p>In your browser. The dashboard keeps them in local storage; the extension keeps its own copy.</p></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap foot-in">
+    <div><span>Unofficial fan tool. Not affiliated with Roblox Corporation.</span></div>
+    <div class="foot-links"><a href="index.html">Overview</a><a href="features.html">Features</a><a href="free.html">Free</a><a href="dashboard.html">Dashboard</a><a href="privacy.html">Privacy</a></div>
+  </div>
+</footer>
+
+<div class="toast"></div>
+<script src="site.js"></script>
+<script>
+const themeBtn = document.getElementById("themeBtn");
+themeBtn.textContent = Site.settings.theme === "dark" ? "Light" : "Dark";
+themeBtn.addEventListener("click", () => {
+  Site.set({ theme: Site.settings.theme === "dark" ? "light" : "dark" });
+  themeBtn.textContent = Site.settings.theme === "dark" ? "Light" : "Dark";
+});
+
+/* Pull the published release sidecar so the page states the real version and
+ * hash instead of hardcoding numbers that drift from the ZIP. Failure is
+ * silent: the defaults already name the current build. */
+(async () => {
+  try {
+    const res = await fetch("dist/latest.json", { cache: "no-store" });
+    if (!res.ok) return;
+    const latest = await res.json();
+    if (!latest || !latest.version) return;
+
+    const name = latest.file || `B_RStudios-extension-${latest.version}.zip`;
+    const versionEl = document.getElementById("zipVersion");
+    const link = document.getElementById("zipLink");
+    const meta = document.getElementById("zipMeta");
+    const fileCardName = document.getElementById("fileCardName");
+    const fileCardHash = document.getElementById("fileCardHash");
+
+    if (versionEl) versionEl.textContent = latest.version;
+    if (link) {
+      link.href = `dist/${name}`;
+      link.textContent = `Download ${latest.version}`;
+    }
+    if (meta) {
+      meta.innerHTML = "";
+      const file = document.createElement("code");
+      file.textContent = name;
+      meta.appendChild(file);
+      meta.appendChild(
+        document.createTextNode(` · ${Math.round((latest.bytes || 0) / 1024)} KB`)
+      );
+      if (latest.sha256) {
+        const line = document.createElement("span");
+        line.className = "hashline";
+        line.style.display = "block";
+        const label = document.createElement("b");
+        label.textContent = "sha256 ";
+        line.appendChild(label);
+        line.appendChild(document.createTextNode(latest.sha256));
+        meta.appendChild(line);
+      }
+    }
+    if (fileCardName) fileCardName.textContent = name;
+    if (fileCardHash) {
+      fileCardHash.innerHTML = "";
+      if (latest.sha256) {
+        const label = document.createElement("b");
+        label.textContent = "sha256 ";
+        fileCardHash.appendChild(label);
+        fileCardHash.appendChild(document.createTextNode(latest.sha256));
+      }
+    }
+  } catch {
+    /* offline or not published: the static text stays */
+  }
+})();
+</script>
+</body>
+</html>

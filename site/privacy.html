@@ -1,0 +1,97 @@
+﻿<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Privacy — B_RStudios</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%237c5cff'/%3E%3Ctext x='32' y='43' font-family='Segoe UI,sans-serif' font-size='23' font-weight='700' fill='%230b0b12' text-anchor='middle'%3EBR%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<canvas id="glow" aria-hidden="true"></canvas>
+
+<header class="nav">
+  <div class="wrap nav-in">
+    <a class="brand" href="index.html"><span class="logo">BR</span><span>B_RStudios<small>Roblox Extension</small></span></a>
+    <nav class="nav-links">
+      <a href="index.html">Overview</a>
+      <a href="features.html">Features</a>
+      <a href="free.html">Free</a>
+      <a href="dashboard.html">Dashboard</a>
+      <a href="download.html">Download</a>
+    </nav>
+    <div class="nav-right">
+      <div class="bgpick" id="bgPick">
+        <button class="btn ghost small" id="bgPickBtn" type="button" aria-haspopup="true" aria-expanded="false">Background</button>
+        <div class="bgpick-menu" id="bgPickMenu" hidden></div>
+      </div>
+      <button class="btn ghost small" id="themeBtn" type="button">Light</button>
+      <a class="btn primary small" href="dashboard.html">Get started</a>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="hero" style="padding-bottom:16px">
+    <div class="wrap">
+      <h1 style="font-size:clamp(28px,4vw,38px)">Privacy</h1>
+      <p class="lead">What is stored, where it goes, and what never leaves your browser.</p>
+    </div>
+  </section>
+
+  <section class="block" style="padding-top:0">
+    <div class="wrap">
+      <div class="cards">
+        <div class="card">
+          <h3>Stored locally</h3>
+          <p>Preferences, profile text, theme choice and playtime live in your browser's local storage, or the extension's own storage. Clearing site data or removing the extension deletes them.</p>
+        </div>
+        <div class="card">
+          <h3>Never collected</h3>
+          <p>No passwords, no <code>.ROBLOSECURITY</code> cookie, no inventory, no Robux balance, no contact list, no browsing history.</p>
+        </div>
+        <div class="card">
+          <h3>What the extension requests</h3>
+          <p>Only <code>games.roblox.com</code> for public server lists, and page access on <code>roblox.com</code> to add its UI. It has no access to other sites.</p>
+        </div>
+        <div class="card">
+          <h3>Network calls</h3>
+          <p>Server lists are fetched from Roblox's public API. The dashboard's optional proxy is a small local server you run yourself; nothing is sent to a third party.</p>
+        </div>
+        <div class="card">
+          <h3>Sync code</h3>
+          <p>The code is your settings encoded in base64, without playtime or profile data. It is not uploaded anywhere and contains no identifier.</p>
+        </div>
+        <div class="card">
+          <h3>Removal</h3>
+          <p>Remove the extension from <code>chrome://extensions</code>, then clear site data for this domain. Nothing is left behind on any server.</p>
+        </div>
+      </div>
+
+      <div class="note warn" style="margin-top:18px">
+        This is a design mock of a privacy page for a project you are building, not a binding policy of a
+        launched product. Replace it with your own before distributing anything.
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap foot-in">
+    <div><span>Unofficial fan tool. Not affiliated with Roblox Corporation.</span></div>
+    <div class="foot-links"><a href="index.html">Overview</a><a href="features.html">Features</a><a href="free.html">Free</a><a href="dashboard.html">Dashboard</a><a href="download.html">Download</a></div>
+  </div>
+</footer>
+
+<div class="toast"></div>
+<script src="site.js"></script>
+<script>
+const themeBtn = document.getElementById("themeBtn");
+themeBtn.textContent = Site.settings.theme === "dark" ? "Light" : "Dark";
+themeBtn.addEventListener("click", () => {
+  Site.set({ theme: Site.settings.theme === "dark" ? "light" : "dark" });
+  themeBtn.textContent = Site.settings.theme === "dark" ? "Light" : "Dark";
+});
+</script>
+</body>
+</html>

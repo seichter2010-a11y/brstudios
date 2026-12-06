@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en" data-theme="dark" data-density="comfortable">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Discover · B_RStudios</title>
+<link rel="stylesheet" href="pages.css">
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <h1>Discover</h1>
+    <p class="lead">Everything here is rendered inside the launcher's own browser — no Roblox UI, no patched client.</p>
+    <div class="pill-row">
+      <span class="pill">Group · B_RStudios</span>
+      <span class="pill">Live server data</span>
+      <span class="pill">Settings stay local</span>
+    </div>
+  </div>
+
+  <div class="banner">
+    <b>Heads up</b>
+    <span>Pages starting with <code>app://</code> are real pages of this app. Anything else loads from the internet, and most sites refuse to be embedded.</span>
+  </div>
+
+  <div class="row between" style="margin-bottom:10px">
+    <h2 style="margin:0">Your experiences</h2>
+    <span class="small muted" id="status"></span>
+  </div>
+  <div class="grid" id="cards">
+    <div class="card"><p class="small muted">Loading…</p></div>
+  </div>
+
+  <h2 style="margin-top:20px">Jump in</h2>
+  <div class="grid">
+    <div class="card">
+      <h3>Servers</h3>
+      <p>Live public servers for the experience you selected in the launcher.</p>
+      <div class="row" style="margin-top:10px"><button class="btn small" data-go="app://servers">Open</button></div>
+    </div>
+    <div class="card">
+      <h3>My profile</h3>
+      <p>The public B_RStudios card, generated from your saved profile.</p>
+      <div class="row" style="margin-top:10px"><button class="btn small" data-go="app://profile">Open</button></div>
+    </div>
+    <div class="card">
+      <h3>Preferences</h3>
+      <p>Theme, accent, motion, density and the in-app browser.</p>
+      <div class="row" style="margin-top:10px"><button class="btn small" data-go="prefs">Open</button></div>
+    </div>
+  </div>
+
+  <p class="small muted" style="margin-top:18px">
+    Launching only builds <code>roblox://experiences/start?placeId=…&amp;gameInstanceId=…</code> and asks the Roblox app to open it.
+  </p>
+</div>
+
+<script src="bridge.js"></script>
+<script src="../served.js"></script>
+<script>
+const cards = document.getElementById("cards");
+const statusEl = document.getElementById("status");
+
+function el(tag, cls, text) {
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (text != null) n.textContent = text;
+  return n;
+}
+
+async function load() {
+  const state = Launcher.state();
+  const places = (state && state.places) || [];
+  if (!places.length) {
+    cards.innerHTML = "";
+    cards.appendChild(el("div", "card", "No experiences saved yet."));
+    return;
+  }
+
+  cards.innerHTML = "";
+  for (const place of places) {
+    const card = el("div", "card");
+    const name = el("h3", null, place.label || "Place " + place.placeId);
+    const meta = el("p");
+    meta.textContent = "place " + place.placeId;
+    const row = el("div", "row");
+    row.style.marginTop = "10px";
+
+    const best = el("button", "btn primary small", "Find server");
+    best.type = "button";
+    const spin = el("span", "small muted", "");
+    spin.hidden = true;
+
+    best.addEventListener("click", async () => {
+      spin.hidden = false;
+      spin.textContent = "scanning…";
+      try {
+        const r = await fetch("/api/servers?placeId=" + place.placeId);
+        if (!r.ok || !/json/i.test(r.headers.get("content-type") || "")) throw new Error("no server");
+        const data = await r.json();
+        const list = (data.servers || []).filter((s) => !s.full);
+        const pool = list.length ? list : data.servers || [];
+        if (!pool.length) {
+          spin.textContent = "no public servers";
+          return;
+        }
+        pool.sort((a, b) => (a.ping ?? 9999) - (b.ping ?? 9999));
+        const pick = pool[Math.floor(Math.random() * Math.min(pool.length, 12))];
+        spin.textContent = pick.ping + " ms";
+        Launcher.launch(place.placeId, pick.id, pick.ping);
+      } catch (e) {
+        spin.textContent = "needs local server";
+      }
+    });
+
+    row.appendChild(best);
+    row.appendChild(spin);
+    card.appendChild(name);
+    card.appendChild(meta);
+    card.appendChild(row);
+    cards.appendChild(card);
+
+    fetch("/api/servers?placeId=" + place.placeId)
+      .then((r) => {
+        if (!r.ok || !/json/i.test(r.headers.get("content-type") || "")) throw new Error("no server");
+        return r.json();
+      })
+      .then((d) => {
+        const n = (d.servers || []).length;
+        const open = (d.servers || []).filter((s) => !s.full).length;
+        meta.textContent = "place " + place.placeId + " · " + n + " servers, " + open + " with space";
+      })
+      .catch(() => {
+        meta.textContent = "place " + place.placeId + " · needs the local server";
+        statusEl.textContent = "live server lists need node server.js — the rest of the site works without it";
+      });
+  }
+}
+
+document.querySelectorAll("[data-go]").forEach((b) => {
+  b.addEventListener("click", () => {
+    const v = b.dataset.go;
+    if (v === "prefs") Launcher.prefs();
+    else Launcher.browse(v);
+  });
+});
+
+document.addEventListener("launcher:state", load);
+load();
+</script>
+</body>
+</html>

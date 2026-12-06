@@ -1,0 +1,239 @@
+﻿<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Features — B_RStudios</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%237c5cff'/%3E%3Ctext x='32' y='43' font-family='Segoe UI,sans-serif' font-size='23' font-weight='700' fill='%230b0b12' text-anchor='middle'%3EBR%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<canvas id="glow" aria-hidden="true"></canvas>
+
+<header class="nav">
+  <div class="wrap nav-in">
+    <a class="brand" href="index.html"><span class="logo">BR</span><span>B_RStudios<small>Roblox Extension</small></span></a>
+    <nav class="nav-links">
+      <a href="index.html">Overview</a>
+      <a href="features.html">Features</a>
+      <a href="free.html">Free</a>
+      <a href="dashboard.html">Dashboard</a>
+      <a href="download.html">Download</a>
+    </nav>
+    <div class="nav-right">
+      <div class="bgpick" id="bgPick">
+        <button class="btn ghost small" id="bgPickBtn" type="button" aria-haspopup="true" aria-expanded="false">Background</button>
+        <div class="bgpick-menu" id="bgPickMenu" hidden></div>
+      </div>
+      <button class="btn ghost small" id="themeBtn" type="button">Light</button>
+      <a class="btn primary small" href="dashboard.html">Get started</a>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="hero" style="padding-bottom:20px">
+    <div class="wrap">
+      <div class="pill-tag"><i></i>Everything below runs on roblox.com</div>
+      <h1 style="font-size:clamp(30px,4.4vw,44px)">Features</h1>
+      <p class="lead">Grouped by what you actually do: picking a server, making the site yours, and keeping track of what you played.</p>
+    </div>
+  </section>
+
+  <section class="block" style="padding-top:10px">
+    <div class="wrap">
+      <div class="section-head"><div class="eyebrow">Servers</div><h2>Finding the right instance</h2></div>
+      <div class="cards">
+        <div class="card">
+          <div class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 3 2.6 15 0 18M12 3c-2.6 3-2.6 15 0 18"/></svg></div>
+          <h3>Measured latency, not a guess</h3>
+          <p>Press Measure and it times real round trips from your browser to Roblox. Every server row is then coloured against your own result — green near it, amber under 2.2×, red beyond.</p>
+        </div>
+        <div class="card">
+          <div class="ico"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg></div>
+          <h3>Sort &amp; filter</h3>
+          <p>Lowest ping, smallest first, newest or oldest. Hide full servers, hide private servers, or set a maximum player count.</p>
+        </div>
+        <div class="card">
+          <div class="ico"><svg viewBox="0 0 24 24"><path d="M13 3 5 14h6l-1 7 8-11h-6l1-7z"/></svg></div>
+          <h3>Random server</h3>
+          <p>A second button beside Play that always picks a different instance than wherever Roblox would have dropped you.</p>
+        </div>
+        <div class="card">
+          <div class="ico"><svg viewBox="0 0 24 24"><path d="M7 4h10v16l-5-3.5L7 20z"/></svg></div>
+          <h3>Recent servers</h3>
+          <p>Servers you left are remembered so you can hop back into the same instance after a crash or a disconnect.</p>
+        </div>
+        <div class="card">
+          <div class="ico"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18"/></svg></div>
+          <h3>Invite links</h3>
+          <p>Generate a link for the exact server you are in, including the instance id, and send it to a friend.</p>
+        </div>
+        <div class="card">
+          <div class="ico"><svg viewBox="0 0 24 24"><path d="M12 3v18M5 10l7-7 7 7"/></svg></div>
+          <h3>Quick play</h3>
+          <p>A play button appears when you hover any thumbnail, so you can launch without opening the experience page.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="wrap">
+      <div class="section-head"><div class="eyebrow">Looks</div><h2>Your profile, your theme</h2></div>
+      <div class="cards">
+        <div class="card">
+          <div class="ico"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M3 9h18"/><circle cx="8" cy="6.5" r="1"/></svg></div>
+          <h3>Profile covers</h3>
+          <p>A full-width animated cover behind your avatar and bio. Eight built-in presets plus any two colours of your own — all drawn in CSS, so nothing is fetched from a third-party image host.</p>
+        </div>
+        <div class="card">
+          <div class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg></div>
+          <h3>Page background</h3>
+          <p>Use the same cover as the background behind Roblox, with a strength slider. Off by default so the site stays familiar.</p>
+        </div>
+        <div class="card">
+          <div class="ico"><svg viewBox="0 0 24 24"><path d="M4 18V8l8-4 8 4v10"/><path d="M9 18v-5h6v5"/></svg></div>
+          <h3>Discord tag &amp; extras</h3>
+          <p>Show a Discord tag on your profile, plus an offline indicator with how long someone has been away.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="wrap">
+      <div class="section-head"><div class="eyebrow">Identity</div><h2>Badges you can actually verify</h2></div>
+      <div class="cards">
+        <div class="card">
+          <div class="ico"><svg viewBox="0 0 24 24"><path d="M12 3 4 7v6c0 4.5 3.4 7.2 8 8 4.6-.8 8-3.5 8-8V7l-8-4z"/><path d="m9 12 2 2 4-4"/></svg></div>
+          <h3>Earned, not typed</h3>
+          <p>Badges come from Roblox's own public data: the account id, your B_RStudios group rank, and Roblox's verified flag. Nobody can dress up a name as the owner.</p>
+        </div>
+        <div class="card">
+          <div class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg></div>
+          <h3>Badge types</h3>
+          <p>Owner, Staff, Member, Verified and an Extension mark, each with its own icon and colour next to the username on a profile.</p>
+        </div>
+        <div class="card">
+          <div class="ico"><svg viewBox="0 0 24 24"><path d="M12 3v12m0 0 4-4m-4 4-4-4M4 19h16"/></svg></div>
+          <h3>Owner mark</h3>
+          <p>The B_RStudios account carries a red verification seal next to its name, the same shape as Roblox's blue one. It is derived from the account id, so it cannot be spoofed by typing a name.</p>
+        </div>
+        <div class="card">
+          <div class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 3 2.6 15 0 18M12 3c-2.6 3-2.6 15 0 18"/></svg></div>
+          <h3>Who else is online</h3>
+          <p>An online roster shows the other installs reporting to your host, with their badges and a link straight to the profile.</p>
+        </div>
+        <div class="card">
+          <div class="ico"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M8 15h3"/></svg></div>
+          <h3>One host, shared</h3>
+          <p>Browsers cannot list another machine's extensions, so presence runs through one address you choose. Point every install at it and you see each other.</p>
+        </div>
+        <div class="card">
+          <div class="ico"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></svg></div>
+          <h3>Account detect</h3>
+          <p>Asks Roblox's own sign-in endpoint who you are. The session cookie stays in the browser and is never read by the extension.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="wrap">
+      <div class="section-head"><div class="eyebrow">Tracking</div><h2>What you actually played</h2></div>
+      <div class="cards">
+        <div class="card">
+          <div class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg></div>
+          <h3>Playtime per game</h3>
+          <p>Hours accumulated per experience, shown on your dashboard and next to each game.</p>
+        </div>
+        <div class="card">
+          <div class="ico"><svg viewBox="0 0 24 24"><path d="M4 18h16M7 14v4M12 9v9M17 5v13"/></svg></div>
+          <h3>Stats overview</h3>
+          <p>Weekly totals, most played, and a simple bar breakdown so you can see where the time went.</p>
+        </div>
+        <div class="card">
+          <div class="ico"><svg viewBox="0 0 24 24"><path d="M12 3 4 7v6c0 4.5 3.4 7.2 8 8 4.6-.8 8-3.5 8-8V7l-8-4z"/></svg></div>
+          <h3>Private by default</h3>
+          <p>Last-online is only visible to other people who have the extension and turned sharing on.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="wrap">
+      <div class="section-head"><div class="eyebrow">Updates</div><h2>It keeps working after Roblox changes</h2></div>
+      <div class="cards">
+        <div class="card">
+          <div class="ico"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/></svg></div>
+          <h3>Remote settings</h3>
+          <p>Selectors, feature flags and ping tuning arrive from a signed file, so a Roblox markup change can be fixed without you downloading anything.</p>
+        </div>
+        <div class="card">
+          <div class="ico"><svg viewBox="0 0 24 24"><path d="M12 3 4 7v6c0 4.5 3.4 7.2 8 8 4.6-.8 8-3.5 8-8V7l-8-4z"/><path d="m9 12 2 2 4-4"/></svg></div>
+          <h3>Signed, not trusted blindly</h3>
+          <p>The feed is verified with a public key inside the extension. A tampered or spoofed copy is refused and shown as unverified rather than applied.</p>
+        </div>
+        <div class="card">
+          <div class="ico"><svg viewBox="0 0 24 24"><path d="M12 3v12m0 0 4-4m-4 4-4-4M4 19h16"/></svg></div>
+          <h3>Checked downloads</h3>
+          <p>A new build shows its version, notes and hash in the popup, and the archive is hashed before it is offered. One click reloads the extension.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="wrap">
+      <div class="card">
+        <div class="eyebrow">Free, and what that means</div>
+        <h3 style="font-size:15px;margin-bottom:8px">Everything here is included</h3>
+        <ul class="plan-list" style="margin-bottom:14px">
+          <li>No subscription, no paid tier, no account.</li>
+          <li>No Roblox Plus needed to use any of it.</li>
+          <li>No ads, no sponsored rows, no upgrade prompts.</li>
+        </ul>
+        <p class="note">
+          The goal is to make the useful parts of paid extensions free. It replaces an
+          <em>extension</em> subscription — not Roblox Plus itself, and not anything you would
+          normally buy on Roblox.
+        </p>
+      </div>
+
+      <div class="card" style="margin-top:14px">
+        <div class="eyebrow">Honest limits</div>
+        <h3 style="font-size:15px;margin-bottom:8px">What this cannot do</h3>
+        <ul class="plan-list" style="margin-bottom:0">
+          <li class="off">No exact datacenter names — Roblox stopped exposing server region in its public API. Ping is the honest signal, and the city suggestions are labelled as estimates.</li>
+          <li class="off">Presence needs one shared host. Browsers cannot see which extensions another machine has installed.</li>
+          <li class="off">It cannot silently swap its own code. Chromium blocks remote code execution, so a new build takes the one reload the popup offers — remote settings do apply instantly.</li>
+          <li class="off">No in-game overlay or FPS editing. That requires injecting into the client, which this will never do.</li>
+          <li class="off">No Roblox Plus features, Robux, or anything that normally requires a purchase.</li>
+          <li class="off">No trade tools, Robux handling or account automation.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap foot-in">
+    <div><span>Unofficial fan tool. Not affiliated with Roblox Corporation.</span></div>
+    <div class="foot-links"><a href="index.html">Overview</a><a href="free.html">Free</a><a href="dashboard.html">Dashboard</a><a href="download.html">Download</a><a href="privacy.html">Privacy</a></div>
+  </div>
+</footer>
+
+<div class="toast"></div>
+<script src="site.js"></script>
+<script>
+const themeBtn = document.getElementById("themeBtn");
+themeBtn.textContent = Site.settings.theme === "dark" ? "Light" : "Dark";
+themeBtn.addEventListener("click", () => {
+  Site.set({ theme: Site.settings.theme === "dark" ? "light" : "dark" });
+  themeBtn.textContent = Site.settings.theme === "dark" ? "Light" : "Dark";
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,409 @@
+/* Injected chrome on roblox.com — scoped to .brs-* and #brs-*, never restyling the site */
+
+/* ---------- play-area action buttons ---------- */
+.brs-actions {
+  display: flex;
+  gap: 6px;
+  margin: 8px 0 0;
+  max-width: 430px;
+  /* own dark surface, so the buttons read on a light or dark Roblox page */
+  background: rgba(24, 24, 33, 0.96);
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  border-radius: 10px;
+  padding: 6px;
+  box-shadow: 0 8px 26px rgba(0, 0, 0, 0.22);
+}
+.brs-btn {
+  flex: 1;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.06);
+  color: #f0f0f8;
+  border-radius: 7px;
+  padding: 7px 10px;
+  font: 600 12px/1.2 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  cursor: pointer;
+  transition: background 0.15s, transform 0.15s;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.brs-btn:hover { background: rgba(255, 255, 255, 0.13); }
+.brs-btn:active { transform: translateY(1px); }
+.brs-btn[disabled] { opacity: 0.6; cursor: default; }
+.brs-btn-ghost { color: #c9c9de; }
+.brs-actions.brs-busy .brs-btn { cursor: progress; }
+
+/* ---------- server panel (real data, mounted under Play) ---------- */
+.brs-panel-wrap {
+  margin: 6px 0 0;
+  max-width: 430px;
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  border-top: 0;
+  border-radius: 0 0 10px 10px;
+  /* own surface: readable whether the host page is dark or light */
+  background: rgba(24, 24, 33, 0.96);
+  box-shadow: 0 8px 26px rgba(0, 0, 0, 0.22);
+  overflow: hidden;
+  font: 11.5px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color: #c9c9de;
+}
+/* the buttons and the list read as one block */
+.brs-actions:has(+ .brs-panel-wrap) {
+  border-radius: 10px 10px 0 0;
+  box-shadow: none;
+}
+.brs-panel-head {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+  padding: 7px 9px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+}
+.brs-panel-head .brs-toolbar-label { margin-right: auto; }
+.brs-panel-head .brs-mini { margin-left: 0; }
+.brs-panel-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 6px 9px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+}
+.brs-panel-controls .brs-select { flex: 1 1 auto; min-width: 0; }
+.brs-count { font-size: 10px; color: #8b8ba4; }
+.brs-srv-list { display: flex; flex-direction: column; }
+.brs-srv-list.brs-loading { opacity: 0.45; }
+.brs-srv {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 9px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  font-size: 11px;
+}
+.brs-srv:last-child { border-bottom: 0; }
+.brs-srv:hover { background: rgba(255, 255, 255, 0.045); }
+.brs-srv-full { opacity: 0.62; }
+.brs-srv-players {
+  font-variant-numeric: tabular-nums; color: #e6e6f2; font-weight: 600;
+  min-width: 46px;
+}
+.brs-srv-fps { font-variant-numeric: tabular-nums; color: #8b8ba4; font-size: 10px; min-width: 42px; text-align: right; }
+.brs-srv-bar {
+  flex: 1 1 auto;
+  max-width: 260px;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  overflow: hidden;
+}
+.brs-srv-bar i { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, #7c5cff, #19e0c8); }
+.brs-srv .brs-badge { margin-left: 0; flex: 0 0 auto; min-width: 50px; text-align: center; }
+.brs-join {
+  margin-left: auto;
+  flex: 0 0 auto;
+  border: 1px solid rgba(124, 92, 255, 0.55);
+  background: rgba(124, 92, 255, 0.2);
+  color: #ece9ff;
+  border-radius: 6px;
+  padding: 2px 12px;
+  font: 600 10.5px/1.7 system-ui, sans-serif;
+  cursor: pointer;
+}
+.brs-join:hover { background: rgba(124, 92, 255, 0.42); }
+.brs-join[disabled] { opacity: 0.6; cursor: default; }
+.brs-empty { margin: 0; padding: 10px; color: #8b8ba4; font-size: 11px; }
+.brs-foot { margin: 0; padding: 6px 9px; border-top: 1px solid rgba(255, 255, 255, 0.09); font-size: 9.5px; color: #7d7d95; }
+
+/* ---------- native server-list decoration ---------- */
+.brs-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 7px 9px;
+  margin-bottom: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.04);
+  font: 11.5px/1.2 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color: #c9c9de;
+}
+.brs-toolbar-label {
+  font-weight: 700;
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #9a8bff;
+}
+.brs-select {
+  background: rgba(0, 0, 0, 0.32);
+  color: #f0f0f8;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 6px;
+  padding: 3px 6px;
+  font-size: 11px;
+  cursor: pointer;
+}
+.brs-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  cursor: pointer;
+  color: #c9c9de;
+}
+.brs-check input { accent-color: #7c5cff; }
+
+.brs-badge {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font: 600 10px/1.5 ui-monospace, Consolas, monospace;
+  border: 1px solid rgba(120, 120, 160, 0.4);
+  color: #b9b9d0;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+.brs-badge.brs-good { color: #25e6a8; border-color: rgba(37, 230, 168, 0.42); background: rgba(37, 230, 168, 0.08); }
+.brs-badge.brs-mid { color: #ffcf5c; border-color: rgba(255, 207, 92, 0.42); background: rgba(255, 207, 92, 0.08); }
+.brs-badge.brs-far { color: #ff8a5c; border-color: rgba(255, 138, 92, 0.42); background: rgba(255, 138, 92, 0.08); }
+
+.brs-mini {
+  margin-left: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.07);
+  color: #f0f0f8;
+  border-radius: 6px;
+  padding: 1px 8px;
+  font: 600 10.5px/1.6 system-ui, sans-serif;
+  cursor: pointer;
+  vertical-align: middle;
+}
+.brs-mini:hover { background: rgba(124, 92, 255, 0.38); }
+
+/* ---------- quick play ---------- */
+.brs-quick {
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+  z-index: 4;
+  width: 26px;
+  height: 26px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 0;
+  background: linear-gradient(135deg, #7c5cff, #b39bff);
+  color: #08080f;
+  font-size: 11px;
+  line-height: 1;
+  cursor: pointer;
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity 0.16s, transform 0.16s;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.42);
+}
+.game-card:hover .brs-quick,
+.game-tile:hover .brs-quick,
+.experience-card:hover .brs-quick,
+[class*="game-card-container"]:hover .brs-quick { opacity: 1; transform: translateY(0); }
+
+/* ---------- identity badges ---------- */
+/* The badge row sits on the host page, whose background may be light. Like
+ * the server panel, it carries its own dark surface so the chips stay
+ * readable instead of relying on the page's theme. */
+.brs-idholder {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 8px 0 0;
+  padding: 5px 8px;
+  border-radius: 9px;
+  background: rgba(18, 18, 26, 0.94);
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
+  vertical-align: middle;
+  max-width: 100%;
+}
+.brs-idrow {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.brs-idrow-loading { font: 500 11px/1.4 system-ui, sans-serif; color: #8b8ba4; }
+.brs-idbadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  flex: 0 0 auto;
+  padding: 1px 6px 1px 5px;
+  border-radius: 999px;
+  font: 600 10px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  border: 1px solid rgba(140, 140, 175, 0.45);
+  background: rgba(20, 20, 30, 0.55);
+  color: #cfcfe2;
+  white-space: nowrap;
+}
+.brs-idbadge i { font-style: normal; font-size: 9.5px; line-height: 1; opacity: 0.95; flex: 0 0 auto; }
+.brs-idbadge b { font-weight: 600; letter-spacing: 0.01em; flex: 0 0 auto; }
+.brs-idb-owner {
+  color: #1a1327;
+  border-color: transparent;
+  background: linear-gradient(120deg, #ffd76a, #ff9d3c 60%, #ff6ec7);
+  box-shadow: 0 0 0 1px rgba(255, 210, 120, 0.35), 0 2px 10px rgba(255, 170, 70, 0.28);
+}
+.brs-idb-owner b { font-weight: 800; }
+.brs-idb-staff {
+  color: #d9e6ff;
+  border-color: rgba(96, 150, 255, 0.5);
+  background: rgba(60, 110, 220, 0.22);
+}
+.brs-idb-member {
+  color: #cfe9d8;
+  border-color: rgba(70, 200, 140, 0.42);
+  background: rgba(40, 150, 105, 0.18);
+}
+.brs-idb-verified {
+  color: #bfefff;
+  border-color: rgba(80, 200, 255, 0.45);
+  background: rgba(35, 140, 200, 0.2);
+}
+.brs-idb-early {
+  color: #e3d7ff;
+  border-color: rgba(160, 120, 255, 0.45);
+  background: rgba(110, 70, 220, 0.2);
+}
+.brs-idb-user { color: #b9b9d0; }
+.brs-owner-note {
+  font: 600 10px/1.5 system-ui, sans-serif;
+  color: #ffcf7a;
+  letter-spacing: 0.02em;
+}
+
+/* ---------- presence card ---------- */
+.brs-presence {
+  margin: 10px 0 0;
+  max-width: 430px;
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  border-radius: 10px;
+  background: rgba(24, 24, 33, 0.96);
+  box-shadow: 0 8px 26px rgba(0, 0, 0, 0.22);
+  overflow: hidden;
+  font: 11.5px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color: #c9c9de;
+}
+.brs-presence-head {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 9px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+}
+.brs-presence-head .brs-toolbar-label { margin-right: 0; }
+.brs-presence-head .brs-count { margin-left: auto; }
+.brs-presence-list { display: flex; flex-direction: column; }
+.brs-presence-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 9px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  text-decoration: none;
+  color: inherit;
+}
+.brs-presence-row:last-child { border-bottom: 0; }
+.brs-presence-row:hover { background: rgba(255, 255, 255, 0.05); }
+.brs-presence-row.brs-me { box-shadow: inset 2px 0 0 #7c5cff; }
+.brs-presence-avatar {
+  width: 20px; height: 20px; flex: 0 0 20px;
+  display: grid; place-items: center;
+  border-radius: 50%;
+  background: rgba(124, 92, 255, 0.28);
+  color: #e6e0ff;
+  font: 700 8.5px/1 system-ui, sans-serif;
+}
+.brs-presence-name {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 120px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #eaeaf6;
+  font-weight: 600;
+}
+.brs-presence-row .brs-idrow { flex: 0 0 auto; }
+.brs-presence-row .brs-idbadge { padding: 1px 6px; }
+.brs-presence-note { margin: 0; padding: 9px; color: #8b8ba4; font-size: 10.5px; line-height: 1.5; }
+.brs-presence-foot {
+  margin: 0;
+  padding: 5px 9px;
+  border-top: 1px solid rgba(255, 255, 255, 0.09);
+  font-size: 9.5px;
+  color: #7d7d95;
+}
+
+/* ---------- global tint ---------- */
+#brs-global {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  mix-blend-mode: soft-light;
+}
+
+/* ---------- profile banner ---------- */
+/* The banner is painted behind the header content. Roblox's header has no
+ * reserved space for it, so the class below adds padding instead of letting
+ * the gradient sit on top of the avatar and name. */
+.profile-header.brs-has-banner,
+[class*="profile-header"].brs-has-banner,
+#profile-header.brs-has-banner {
+  padding-top: 128px;
+}
+.brs-banner {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 118px;
+  border-radius: 8px 8px 0 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 0;
+}
+.brs-banner.brs-anim::after {
+  content: "";
+  position: absolute;
+  inset: -60%;
+  background: conic-gradient(from 0deg, transparent, rgba(255, 255, 255, 0.45), transparent 42%);
+  animation: brs-spin 8s linear infinite;
+}
+@keyframes brs-spin { to { transform: rotate(360deg); } }
+
+.brs-discord {
+  position: absolute;
+  right: 10px;
+  bottom: 8px;
+  font: 500 11px/1.5 system-ui, sans-serif;
+  color: #fff;
+  background: rgba(0, 0, 0, 0.42);
+  border-radius: 999px;
+  padding: 2px 9px;
+  backdrop-filter: blur(6px);
+}
+
+/* The panel carries its own dark surface, so it stays readable on Roblox's
+ * light theme too. No OS-preference switch: the host page's theme is what
+ * matters, and a self-contained surface sidesteps it entirely. */
+@media (prefers-color-scheme: light) {
+  .brs-panel-head { border-color: rgba(255, 255, 255, 0.09); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .brs-banner.brs-anim::after { animation: none; }
+  .brs-quick { transition: none; }
+}

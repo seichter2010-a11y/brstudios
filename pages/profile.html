@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en" data-theme="dark" data-density="comfortable">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Profile · B_RStudios</title>
+<link rel="stylesheet" href="pages.css">
+</head>
+<body>
+<div class="wrap">
+  <div class="profile-card">
+    <div class="cover" id="cover" data-banner="aurora"></div>
+    <div class="profile-body">
+      <div class="pavatar" id="avatar">BR</div>
+      <div class="pname" id="name">B_RStudios</div>
+      <div class="pgroup" id="group">Group · B_RStudios</div>
+      <p class="pbio" id="bio"></p>
+      <div class="pstats">
+        <div><b>12</b>GAMES</div>
+        <div><b>1.2k</b>VIEWS</div>
+        <div><b>2019</b>JOINED</div>
+      </div>
+      <div class="linkrow">
+        <code id="link">brstudios.app/@B_RStudios</code>
+        <button class="btn small" id="copy" type="button">Copy</button>
+      </div>
+    </div>
+  </div>
+
+  <p class="small muted" style="margin-top:14px">
+    Rendered from the profile saved in the launcher.
+    <button class="btn small" id="edit" type="button" style="margin-left:4px">Edit profile</button>
+  </p>
+</div>
+
+<script src="bridge.js"></script>
+<script>
+function initials(name) {
+  const clean = String(name || "").replace(/[^A-Za-z0-9_ ]/g, "");
+  const parts = clean.split(/[_ ]+/).filter(Boolean);
+  if (!parts.length) return "BR";
+  if (parts.length > 1) return (parts[0][0] + parts[1][0]).toUpperCase();
+  const w = parts[0];
+  const camel = w.slice(1).search(/[A-Z]/);
+  if (camel >= 0) return (w[0] + w[camel + 1]).toUpperCase();
+  return w.slice(0, 2).toUpperCase();
+}
+
+function apply(state) {
+  const p = (state && state.profile) || {};
+  document.getElementById("name").textContent = p.display || "B_RStudios";
+  document.getElementById("group").textContent = "Group · " + (p.group || "B_RStudios");
+  document.getElementById("avatar").textContent = initials(p.display);
+  document.getElementById("bio").textContent = p.bio || "";
+  document.getElementById("cover").dataset.banner = p.banner || "aurora";
+  document.getElementById("link").textContent =
+    "brstudios.app/@" + String(p.display || "player").replace(/[^A-Za-z0-9_]/g, "");
+  if (p.accent) document.documentElement.style.setProperty("--accent", p.accent);
+}
+
+apply(Launcher.state());
+document.addEventListener("launcher:state", (e) => apply(e.detail));
+
+document.getElementById("copy").addEventListener("click", async () => {
+  const v = document.getElementById("link").textContent;
+  try {
+    await navigator.clipboard.writeText(v);
+    Launcher.toast("Copied " + v);
+  } catch (e) {
+    Launcher.toast(v);
+  }
+});
+document.getElementById("edit").addEventListener("click", () => Launcher.view("profile"));
+</script>
+</body>
+</html>

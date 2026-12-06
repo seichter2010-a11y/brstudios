@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en" data-theme="dark" data-density="comfortable">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>About · B_RStudios Launcher</title>
+<link rel="stylesheet" href="pages.css">
+</head>
+<body>
+<div class="wrap">
+  <h1>B_RStudios Launcher</h1>
+  <p class="lead">A browser-only launcher shell, plus a companion extension for roblox.com itself.</p>
+
+  <div class="card" style="margin-bottom:14px">
+    <h2 style="margin-bottom:6px">What it does</h2>
+    <div class="kv"><span>Server search</span><b>Live Roblox public server API</b></div>
+    <div class="kv"><span>Region choice</span><b>Automatic, Closest, Wider, Anywhere</b></div>
+    <div class="kv"><span>Launching</span><b>roblox:// deep link, copyable</b></div>
+    <div class="kv"><span>roblox.com panel</span><b>Extension, page-context join</b></div>
+    <div class="kv"><span>Roblox files touched</span><b>None</b></div>
+  </div>
+
+  <div class="card" style="margin-bottom:14px">
+    <h2 style="margin-bottom:8px">The honest limits</h2>
+    <ul class="clean">
+      <li><b>Region is inferred, not fetched.</b> Roblox's public server API returns ping, players and FPS — no datacenter. The only way to learn real region is an authenticated join call, which a launcher should not do silently.</li>
+      <li><b>roblox.com cannot be embedded.</b> It sends <code>frame-ancestors</code>, so the integration is a browser extension instead of a tab.</li>
+      <li><b>No login is stored.</b> The extension joins through Roblox's own in-page launcher, so your session never leaves the site.</li>
+      <li><b>No injection.</b> Nothing touches the Roblox client, its files, or its anti-cheat.</li>
+    </ul>
+  </div>
+
+  <div class="row">
+    <button class="btn primary" data-go="app://discover">Back to Discover</button>
+    <button class="btn" data-go="prefs">Preferences</button>
+  </div>
+</div>
+
+<script src="bridge.js"></script>
+<script>
+document.querySelectorAll("[data-go]").forEach((b) => {
+  b.addEventListener("click", () => {
+    const v = b.dataset.go;
+    if (v === "prefs") Launcher.prefs();
+    else Launcher.browse(v);
+  });
+});
+</script>
+</body>
+</html>

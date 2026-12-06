@@ -1,0 +1,55 @@
+{
+  "manifest_version": 3,
+  "name": "B_RStudios — Server Picker & Themes",
+  "version": "3.1.0",
+  "description": "Measured-ping server picking, identity badges and presence, profile themes and playtime tracking on roblox.com. Free, with no account.",
+  "minimum_chrome_version": "111",
+  "permissions": ["storage", "alarms"],
+  "host_permissions": [
+    "https://games.roblox.com/*",
+    "https://thumbnails.roblox.com/*",
+    "https://apis.roblox.com/*",
+    "https://users.roblox.com/*",
+    "https://groups.roblox.com/*",
+    "http://127.0.0.1/*",
+    "http://localhost/*"
+  ],
+  "optional_host_permissions": ["https://*/*", "http://*/*"],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://www.roblox.com/*", "https://web.roblox.com/*"],
+      "js": ["inject.js"],
+      "run_at": "document_start",
+      "world": "MAIN"
+    },
+    {
+      "matches": ["https://www.roblox.com/*", "https://web.roblox.com/*"],
+      "js": ["content.js"],
+      "css": ["content.css"],
+      "run_at": "document_idle"
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": ["inject.js"],
+      "matches": ["https://*.roblox.com/*"]
+    }
+  ],
+  "action": {
+    "default_title": "B_RStudios",
+    "default_popup": "popup.html"
+  },
+  "options_ui": {
+    "page": "popup.html",
+    "open_in_tab": false
+  },
+  "icons": {
+    "16": "icon16.png",
+    "32": "icon32.png",
+    "48": "icon48.png",
+    "128": "icon128.png"
+  }
+}

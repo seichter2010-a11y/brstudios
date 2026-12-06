@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Free — B_RStudios</title>
+<meta name="description" content="Every feature is free. No subscription, no Roblox Plus, no account.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%237c5cff'/%3E%3Ctext x='32' y='43' font-family='Segoe UI,sans-serif' font-size='23' font-weight='700' fill='%230b0b12' text-anchor='middle'%3EBR%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<canvas id="glow" aria-hidden="true"></canvas>
+
+<header class="nav">
+  <div class="wrap nav-in">
+    <a class="brand" href="index.html"><span class="logo">BR</span><span>B_RStudios<small>Roblox Extension</small></span></a>
+    <nav class="nav-links">
+      <a href="index.html">Overview</a>
+      <a href="features.html">Features</a>
+      <a href="free.html">Free</a>
+      <a href="dashboard.html">Dashboard</a>
+      <a href="download.html">Download</a>
+    </nav>
+    <div class="nav-right">
+      <div class="bgpick" id="bgPick">
+        <button class="btn ghost small" id="bgPickBtn" type="button" aria-haspopup="true" aria-expanded="false">Background</button>
+        <div class="bgpick-menu" id="bgPickMenu" hidden></div>
+      </div>
+      <button class="btn ghost small" id="themeBtn" type="button">Light</button>
+      <a class="btn primary small" href="dashboard.html">Get started</a>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="hero" style="padding-bottom:14px">
+    <div class="wrap">
+      <div class="pill-tag"><i></i>No subscription. No account. No catch.</div>
+      <h1 style="font-size:clamp(30px,4.4vw,44px)">Everything is free.</h1>
+      <p class="lead">
+        There is one version of this extension and it has every feature in it. No paid tier,
+        no upsell, no "pro" badge, and nothing is locked behind a subscription.
+      </p>
+    </div>
+  </section>
+
+  <section class="block" style="padding-top:10px">
+    <div class="wrap">
+      <div class="card" style="padding:26px">
+        <div style="display:flex;gap:24px;flex-wrap:wrap;align-items:flex-start">
+          <div style="min-width:120px">
+            <div class="eyebrow">Price</div>
+            <div class="price" style="margin-top:2px">$0<small> / forever</small></div>
+            <a class="btn primary" href="dashboard.html" style="margin-top:12px">Set it up</a>
+          </div>
+          <ul class="plan-list" style="margin:0;flex:1;min-width:240px">
+            <li>Random server and Best ping</li>
+            <li>Sort by ping, players, newest or oldest</li>
+            <li>Hide full and private servers, player caps</li>
+            <li>All profile banner themes, animated</li>
+            <li>Global theme with opacity</li>
+            <li>Playtime tracking and server history</li>
+            <li>Quick play on thumbnails</li>
+            <li>Settings sync code between site and extension</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="note warn" style="margin-top:20px">
+        To be clear about what "free" does not mean: this cannot unlock Roblox Plus or its
+        features, and it cannot add in-game perks, Robux, or anything that normally requires a
+        purchase. It replaces paid <em>extension</em> subscriptions — Roblox Plus and RoPro —
+        not Roblox itself.
+      </div>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="eyebrow">Why free</div>
+        <h2>Built for the B_RStudios group, not for a checkout page.</h2>
+        <p>Nothing here talks to a payment provider, because there is nothing to buy. Your settings live in your own browser.</p>
+      </div>
+      <div class="cards">
+        <div class="card">
+          <div class="ico"><svg viewBox="0 0 24 24"><path d="M12 3 4 7v6c0 4.5 3.4 7.2 8 8 4.6-.8 8-3.5 8-8V7l-8-4z"/></svg></div>
+          <h3>No account, ever</h3>
+          <p>There is no login, no email, no licence key. Install the extension and you are done.</p>
+        </div>
+        <div class="card">
+          <div class="ico"><svg viewBox="0 0 24 24"><path d="M4 18h16M7 14v4M12 9v9M17 5v13"/></svg></div>
+          <h3>No "free tier" limits</h3>
+          <p>Every filter, every theme and every button works the same for everyone who installs it.</p>
+        </div>
+        <div class="card">
+          <div class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg></div>
+          <h3>No ads in the UI</h3>
+          <p>No sponsored rows, no "upgrade" banners inside Roblox pages, no nag screens.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="wrap">
+      <div class="section-head"><div class="eyebrow">Questions</div><h2>Short answers</h2></div>
+      <div class="cards">
+        <div class="card"><h3>Do I need Roblox Plus?</h3><p>No. This works on a normal free Roblox account. It does not grant Plus either — it only adds to the website.</p></div>
+        <div class="card"><h3>Do I need to pay later?</h3><p>No. There is no billing code in the extension at all, so there is nothing that can start charging you.</p></div>
+        <div class="card"><h3>How is it funded?</h3><p>It isn't a business. It is a group project, so it costs nothing to run and asks nothing from you.</p></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap foot-in">
+    <div><span>Unofficial fan tool. Not affiliated with Roblox Corporation.</span></div>
+    <div class="foot-links"><a href="index.html">Overview</a><a href="features.html">Features</a><a href="dashboard.html">Dashboard</a><a href="download.html">Download</a><a href="privacy.html">Privacy</a></div>
+  </div>
+</footer>
+
+<div class="toast"></div>
+<script src="site.js"></script>
+<script>
+const themeBtn = document.getElementById("themeBtn");
+themeBtn.textContent = Site.settings.theme === "dark" ? "Light" : "Dark";
+themeBtn.addEventListener("click", () => {
+  Site.set({ theme: Site.settings.theme === "dark" ? "light" : "dark" });
+  themeBtn.textContent = Site.settings.theme === "dark" ? "Light" : "Dark";
+});
+</script>
+</body>
+</html>

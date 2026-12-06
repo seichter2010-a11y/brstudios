@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en" data-theme="dark" data-density="comfortable">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Servers · B_RStudios</title>
+<link rel="stylesheet" href="pages.css">
+</head>
+<body>
+<div class="wrap">
+  <h1>Public servers</h1>
+  <p class="lead" id="sub">Live data from Roblox's public server API via the local proxy.</p>
+
+  <div class="row between" style="margin-bottom:12px">
+    <div class="row">
+      <select id="place" class="btn" style="padding:7px 10px"></select>
+      <select id="band" class="btn" style="padding:7px 10px">
+        <option value="all">Any latency</option>
+        <option value="40">Under 40 ms</option>
+        <option value="80">Under 80 ms</option>
+        <option value="140">Under 140 ms</option>
+      </select>
+      <button class="btn small" id="refresh">Refresh</button>
+    </div>
+    <span class="small muted" id="count"></span>
+  </div>
+
+  <div class="card" style="padding:12px 12px 4px">
+    <table class="table">
+      <thead><tr><th>Latency</th><th>Players</th><th>Server FPS</th><th>JobId</th><th></th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </div>
+
+  <p class="small muted" style="margin-top:14px">
+    "Join" asks the Roblox app for that exact instance via <code>gameInstanceId</code>.
+    Latency is the ping Roblox reports from your network.
+  </p>
+</div>
+
+<script src="bridge.js"></script>
+<script src="../served.js"></script>
+<script>
+const rowsEl = document.getElementById("rows");
+const placeEl = document.getElementById("place");
+const bandEl = document.getElementById("band");
+const countEl = document.getElementById("count");
+const subEl = document.getElementById("sub");
+
+let servers = [];
+let loadedPlace = null;
+
+function state() { return Launcher.state() || {}; }
+
+function fillPlaces() {
+  const places = state().places || [];
+  placeEl.innerHTML = "";
+  for (const p of places) {
+    const o = document.createElement("option");
+    o.value = String(p.placeId);
+    o.textContent = p.label || "Place " + p.placeId;
+    placeEl.appendChild(o);
+  }
+  const active = state().activePlace;
+  if (active) placeEl.value = String(active);
+  else if (places[0]) placeEl.value = String(places[0].placeId);
+}
+
+async function load() {
+  const placeId = placeEl.value;
+  if (!placeId) {
+    /* Standalone (not inside the launcher) there is no saved place list, so
+     * there is nothing to query. Previously this returned silently and left an
+     * empty table with no explanation at all. */
+    servers = [];
+    countEl.textContent = "";
+    rowsEl.innerHTML =
+      '<tr><td colspan="5" class="muted" style="padding:14px 8px">' +
+      "No experience selected. Pick one from the launcher, or add places there first — " +
+      "this table reads live server data from the B_RStudios local server." +
+      "</td></tr>";
+    return;
+  }
+  loadedPlace = placeId;
+  rowsEl.innerHTML = '<tr><td colspan="5" class="muted" style="padding:14px 8px">Loading live servers…</td></tr>';
+
+  try {
+    const res = await fetch("/api/servers?placeId=" + encodeURIComponent(placeId));
+    /* A static host answers /api/servers with its own 404 HTML page, which
+     * then fails to parse as JSON. Check the type first so the message names
+     * the real cause. */
+    if (!res.ok || !/json/i.test(res.headers.get("content-type") || "")) {
+      throw new Error("no server");
+    }
+    const data = await res.json();
+    servers = data.servers || [];
+    subEl.textContent = loadedPlace === String((state().activePlace || ""))
+      ? "Live data for the experience selected in the launcher."
+      : "Live data via the local proxy.";
+    render();
+  } catch (e) {
+    servers = [];
+    rowsEl.innerHTML =
+      '<tr><td colspan="5" class="muted" style="padding:14px 8px">' +
+      "Needs the local server. This page reads live server lists through <code>node server.js</code>; " +
+      "on a static host there is no <code>/api</code> route to answer it." +
+      "</td></tr>";
+    countEl.textContent = "";
+  }
+}
+
+function render() {
+  const band = bandEl.value;
+  const list = servers
+    .slice()
+    .sort((a, b) => (a.ping ?? 9999) - (b.ping ?? 9999))
+    .filter((s) => band === "all" || (s.ping != null && s.ping <= Number(band)));
+
+  rowsEl.innerHTML = "";
+  countEl.textContent = list.length + " of " + servers.length + " servers";
+
+  const full = servers.filter((s) => s.full).length;
+
+  if (!list.length) {
+    const tr = document.createElement("tr");
+    const td = document.createElement("td");
+    td.colSpan = 5;
+    td.className = "muted";
+    td.style.padding = "14px 8px";
+    td.textContent = servers.length === 0
+      ? "No public servers right now."
+      : "Nothing under " + band + " ms. Raise the limit.";
+    tr.appendChild(td);
+    rowsEl.appendChild(tr);
+    return;
+  }
+
+  for (const s of list) {
+    const tr = document.createElement("tr");
+    const cls = s.ping == null ? "" : s.ping <= 40 ? "good" : s.ping <= 80 ? "mid" : "";
+    tr.innerHTML = `
+      <td><span class="tag ${cls}"></span></td>
+      <td></td>
+      <td></td>
+      <td><code class="muted" style="font-size:10px"></code></td>
+      <td style="text-align:right"><button class="btn small" type="button">Join</button></td>`;
+    tr.querySelector(".tag").textContent = s.ping == null ? "?" : s.ping + " ms";
+    tr.children[1].textContent = s.playing + "/" + s.maxPlayers + (s.full ? " (full)" : "");
+    tr.children[2].textContent = s.fps == null ? "—" : s.fps;
+    tr.querySelector("code").textContent = s.id.slice(0, 12) + "…";
+    tr.querySelector("button").addEventListener("click", () => {
+      Launcher.launch(Number(placeEl.value), s.id, s.ping);
+    });
+    rowsEl.appendChild(tr);
+  }
+
+  if (full === servers.length && servers.length) {
+    const note = document.createElement("p");
+    note.className = "small muted";
+    note.style.marginTop = "10px";
+    note.textContent = "All " + servers.length + " servers are at capacity. Roblox will put you in a queue.";
+    rowsEl.parentElement.parentElement.appendChild(note);
+  }
+}
+
+placeEl.addEventListener("change", load);
+bandEl.addEventListener("change", render);
+document.getElementById("refresh").addEventListener("click", load);
+document.addEventListener("launcher:state", () => {
+  fillPlaces();
+  if (String(state().activePlace) !== loadedPlace) load();
+});
+
+fillPlaces();
+load();
+</script>
+</body>
+</html>

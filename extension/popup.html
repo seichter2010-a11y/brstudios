@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>B_RStudios</title>
+<style>
+  :root {
+    --bg: #0b0b13;
+    --panel: #14141f;
+    --fg: #ecedf7;
+    --muted: #8c8ca6;
+    --line: rgba(255, 255, 255, 0.1);
+    --accent: #7c5cff;
+    --ok: #25e6a8;
+    color-scheme: dark;
+  }
+  html[data-theme="light"] {
+    --bg: #f6f6fb;
+    --panel: #ffffff;
+    --fg: #14141f;
+    --muted: #5d5d76;
+    --line: rgba(18, 18, 32, 0.11);
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  body {
+    width: 320px; margin: 0; padding: 12px;
+    background: var(--bg); color: var(--fg);
+    font: 12px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  header { display: flex; align-items: center; gap: 8px; margin-bottom: 3px; }
+  .mark {
+    width: 22px; height: 22px; flex: 0 0 22px; border-radius: 7px;
+    display: grid; place-items: center; font-size: 9px; font-weight: 800;
+    background: linear-gradient(140deg, var(--accent), #19e0c8); color: #08080f;
+  }
+  h1 { font-size: 12.5px; margin: 0; letter-spacing: -0.01em; }
+  h1 small { display: block; font-size: 9px; font-weight: 500; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+  .sub { margin: 0 0 11px; font-size: 10.5px; color: var(--muted); line-height: 1.5; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 10px; margin-bottom: 9px; }
+  .card > legend, .lbl {
+    display: block; font-size: 9px; letter-spacing: .13em; text-transform: uppercase;
+    color: var(--muted); font-weight: 600; margin-bottom: 6px;
+  }
+  .row { display: flex; gap: 5px; }
+  button, select, input { font: inherit; color: inherit; }
+  .seg { display: flex; gap: 2px; background: rgba(128, 128, 160, .13); border: 1px solid var(--line); border-radius: 7px; padding: 2px; }
+  .seg button { flex: 1; border: 0; background: none; color: var(--muted); font-size: 10px; padding: 4px 2px; border-radius: 5px; cursor: pointer; white-space: nowrap; }
+  .seg button.on { background: color-mix(in srgb, var(--accent) 26%, transparent); color: var(--fg); font-weight: 600; }
+  select, input[type="text"] {
+    width: 100%; background: rgba(128, 128, 160, .1); border: 1px solid var(--line);
+    border-radius: 6px; padding: 5px 7px; font-size: 11px; outline: none;
+  }
+  select:focus, input[type="text"]:focus { border-color: color-mix(in srgb, var(--accent) 60%, transparent); }
+  .btn {
+    border: 1px solid var(--line); background: rgba(128, 128, 160, .13);
+    border-radius: 6px; padding: 5px 9px; font-size: 10.5px; font-weight: 600; cursor: pointer;
+    white-space: nowrap;
+  }
+  .btn:hover { background: rgba(128, 128, 160, .22); }
+  .btn.primary {
+    border-color: transparent; color: #08080f;
+    background: linear-gradient(135deg, var(--accent), color-mix(in srgb, var(--accent) 55%, #fff));
+  }
+  .tog { display: flex; align-items: center; gap: 7px; font-size: 10.5px; color: var(--muted); cursor: pointer; padding: 3px 0; }
+  .tog input { accent-color: var(--accent); margin: 0; }
+  .swatches { display: flex; gap: 5px; }
+  .swatches button { width: 20px; height: 20px; padding: 0; border-radius: 6px; border: 2px solid transparent; cursor: pointer; }
+  .swatches button.on { border-color: var(--fg); }
+  .sync { background: color-mix(in srgb, var(--accent) 9%, transparent); border: 1px solid color-mix(in srgb, var(--accent) 26%, transparent); }
+  .code {
+    display: flex; gap: 5px; align-items: center; background: var(--bg);
+    border: 1px solid var(--line); border-radius: 6px; padding: 4px 6px; margin-bottom: 6px;
+  }
+  .code code { flex: 1; min-width: 0; font: 9.5px/1.4 ui-monospace, Consolas, monospace; color: var(--ok); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .msg { font-size: 9.5px; color: var(--muted); min-height: 0; }
+  .msg.ok { color: var(--ok); }
+  .msg.bad { color: #ff8a7a; }
+  footer { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 2px; }
+  footer a { color: var(--muted); font-size: 10px; text-decoration: none; }
+  footer a:hover { color: var(--fg); }
+
+  /* measured ping */
+  .ping-top { display: flex; align-items: baseline; gap: 8px; justify-content: space-between; }
+  .ping-value {
+    font: 800 22px/1.1 ui-monospace, Consolas, monospace;
+    letter-spacing: -0.02em; color: var(--fg);
+    font-variant-numeric: tabular-nums;
+  }
+  .ping-value.good { color: #25e6a8; }
+  .ping-value.mid { color: #ffcf5c; }
+  .ping-value.far { color: #ff8a5c; }
+  .ping-sub { font-size: 9.5px; color: var(--muted); line-height: 1.45; margin: 3px 0 0; }
+  .city-list { margin-top: 7px; display: flex; flex-direction: column; gap: 3px; }
+  .city-row { display: flex; align-items: center; gap: 6px; font-size: 9.5px; color: var(--muted); }
+  .city-row.on { color: var(--fg); font-weight: 600; }
+  .city-name { flex: 0 0 60px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .city-bar { flex: 1 1 auto; height: 3px; border-radius: 999px; background: rgba(128, 128, 160, .22); overflow: hidden; }
+  .city-bar i { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--accent), #19e0c8); }
+  .city-row.on .city-bar i { background: linear-gradient(90deg, #25e6a8, #19e0c8); }
+  .city-ms { flex: 0 0 52px; text-align: right; font-variant-numeric: tabular-nums; }
+
+  /* identity */
+  .id-top { display: flex; align-items: center; gap: 7px; }
+  .id-avatar {
+    width: 24px; height: 24px; flex: 0 0 24px; border-radius: 50%;
+    display: grid; place-items: center;
+    background: linear-gradient(140deg, var(--accent), #19e0c8);
+    color: #08080f; font: 800 9px/1 system-ui, sans-serif;
+  }
+  .id-who { display: flex; flex-direction: column; min-width: 0; }
+  .id-who b { font-size: 11.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .id-who span { font-size: 9.5px; color: var(--muted); }
+  .id-chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 7px; }
+  .id-chip {
+    font: 600 9px/1.7 system-ui, sans-serif; padding: 0 6px; border-radius: 999px;
+    border: 1px solid var(--line); color: var(--muted); background: rgba(128, 128, 160, .12);
+  }
+  .id-chip.id-owner {
+    color: #1a1327; border-color: transparent;
+    background: linear-gradient(120deg, #ffd76a, #ff9d3c 60%, #ff6ec7);
+  }
+  .id-chip.id-staff { color: #d9e6ff; border-color: rgba(96, 150, 255, .5); background: rgba(60, 110, 220, .22); }
+  .id-chip.id-member { color: #cfe9d8; border-color: rgba(70, 200, 140, .42); background: rgba(40, 150, 105, .18); }
+  .id-chip.id-verified { color: #bfefff; border-color: rgba(80, 200, 255, .45); background: rgba(35, 140, 200, .2); }
+  .id-chip.id-early { color: #e3d7ff; border-color: rgba(160, 120, 255, .45); background: rgba(110, 70, 220, .2); }
+  .id-empty { font-size: 10px; color: var(--muted); line-height: 1.45; }
+  .id-why { margin: 7px 0 0; font-size: 9.5px; color: var(--muted); line-height: 1.45; }
+  .host-row { display: flex; gap: 5px; align-items: center; margin-top: 6px; }
+  .host-row input { flex: 1; min-width: 0; }
+
+  /* updates */
+  .card.update {
+    border-color: color-mix(in srgb, var(--accent) 42%, transparent);
+    background: color-mix(in srgb, var(--accent) 9%, var(--panel));
+  }
+  .upd-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+  .upd-pill {
+    font: 700 8.5px/1.9 system-ui, sans-serif; padding: 0 6px; border-radius: 999px;
+    border: 1px solid var(--line); color: var(--muted); background: rgba(128, 128, 160, .14);
+  }
+  .upd-pill.new { color: #0b0b13; border-color: transparent; background: linear-gradient(120deg, #7c5cff, #19e0c8); }
+  .upd-pill.req { color: #fff; border-color: transparent; background: #e5484d; }
+  .upd-versions { font: 700 11.5px/1.5 ui-monospace, Consolas, monospace; margin: 4px 0 0; }
+  .upd-hash {
+    font: 9px/1.5 ui-monospace, Consolas, monospace; color: var(--muted);
+    word-break: break-all; margin-top: 4px;
+  }
+  .card.ann {
+    border-color: rgba(255, 207, 92, .42); background: rgba(255, 207, 92, .1);
+    display: flex; align-items: flex-start; gap: 8px;
+  }
+  .card.ann .ann-text { margin: 0; font-size: 10.5px; line-height: 1.5; flex: 1; }
+  .card.ann.warn { border-color: rgba(255, 138, 92, .5); background: rgba(255, 138, 92, .1); }
+  .card.ann.critical { border-color: rgba(229, 72, 77, .55); background: rgba(229, 72, 77, .12); }
+  .verline { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .verline span { font: 10px/1.4 ui-monospace, Consolas, monospace; color: var(--muted); }
+
+</style>
+</head>
+<body>
+<header>
+  <span class="mark">BR</span>
+  <h1>B_RStudios<small>Roblox enhancement</small></h1>
+</header>
+<p class="sub">Applies on roblox.com game pages: server picking, badges, themes and playtime.</p>
+
+<div class="card ann" id="annCard" hidden>
+  <p class="ann-text" id="annText"></p>
+  <button class="btn" id="annClose" type="button" title="Dismiss">×</button>
+</div>
+
+<div class="card update" id="updateCard" hidden>
+  <div class="upd-head">
+    <span class="lbl" style="margin:0">Extension update</span>
+    <span class="upd-pill" id="updPill">—</span>
+  </div>
+  <p class="upd-versions" id="updV"></p>
+  <p class="ping-sub" id="updNotes" style="margin-top:3px"></p>
+  <p class="upd-hash" id="updHash"></p>
+  <div class="row" style="margin-top:7px">
+    <button class="btn primary" id="updDownload" type="button">Download</button>
+    <button class="btn" id="updReload" type="button">Reload extension</button>
+  </div>
+  <div class="row" style="margin-top:5px">
+    <button class="btn" id="updLater" type="button">Later</button>
+    <button class="btn" id="updCheck" type="button">Check now</button>
+  </div>
+  <p class="msg" id="updMsg"></p>
+</div>
+
+<div class="card sync">
+  <span class="lbl">Sync code</span>
+  <div class="code">
+    <code id="myCode">—</code>
+    <button class="btn" id="copyBtn" type="button">Copy</button>
+  </div>
+  <div class="row">
+    <input type="text" id="pasteCode" placeholder="Paste a BR1. code" autocomplete="off" spellcheck="false">
+    <button class="btn primary" id="applyBtn" type="button">Apply</button>
+  </div>
+  <p class="msg" id="syncMsg"></p>
+</div>
+
+<div class="card">
+  <span class="lbl">Your connection</span>
+  <div class="ping-top">
+    <span class="ping-value" id="pingValue">—</span>
+    <button class="btn" id="measureBtn" type="button">Measure</button>
+  </div>
+  <p class="ping-sub" id="pingNote">Real round trip from this browser to Roblox, measured — not a fixed guess.</p>
+  <p class="ping-sub" id="cityLine"></p>
+  <div class="city-list" id="cityTable"></div>
+</div>
+
+<div class="card">
+  <span class="lbl">Your Roblox identity</span>
+  <div id="idBox"><span class="id-empty">Not read yet. Sign in to roblox.com, then press Detect account.</span></div>
+  <div class="row" style="margin-top:8px">
+    <button class="btn primary" id="detectBtn" type="button">Detect account</button>
+    <input type="text" id="username" placeholder="or type a username" autocomplete="off" spellcheck="false">
+  </div>
+  <p class="ping-sub" style="margin-top:6px">Badges come from Roblox's own public data: account id, group rank and verified flag.</p>
+</div>
+
+<div class="card">
+  <span class="lbl">Who else is online</span>
+  <div class="row">
+    <button class="btn" id="openPresence" type="button">Check now</button>
+  </div>
+  <p class="msg" id="presenceMsg" style="margin-top:6px"></p>
+  <p class="lbl" style="margin-top:9px">Host</p>
+  <div class="host-row">
+    <input type="text" id="siteUrl" placeholder="http://127.0.0.1:4321" autocomplete="off" spellcheck="false">
+    <button class="btn" id="grantHost" type="button" hidden>Allow</button>
+  </div>
+  <p class="ping-sub" style="margin-top:5px">Browsers cannot see other machines' extensions. Point every install at one shared B_RStudios host so you appear to each other.</p>
+  <p class="msg" id="hostMsg"></p>
+</div>
+
+<div class="card">
+  <span class="lbl">Preferred city</span>
+  <select id="regionCity"></select>
+  <span class="lbl" style="margin-top:9px">Sort servers by</span>
+  <div class="seg" id="sortSeg">
+    <button data-val="ping" type="button">Ping</button>
+    <button data-val="smallest" type="button">Size</button>
+    <button data-val="newest" type="button">New</button>
+    <button data-val="oldest" type="button">Old</button>
+  </div>
+  <label class="tog" style="margin-top:6px"><input type="checkbox" id="presence"> Show the online roster</label>
+</div>
+
+<div class="card">
+  <span class="lbl">On the page</span>
+  <label class="tog"><input type="checkbox" id="randomButton"> Random server + Best ping buttons</label>
+  <label class="tog"><input type="checkbox" id="badges"> Latency badges on the server list</label>
+  <label class="tog"><input type="checkbox" id="identityBadges"> Identity badges on profiles</label>
+  <label class="tog"><input type="checkbox" id="quickPlay"> Quick play on thumbnails</label>
+  <label class="tog"><input type="checkbox" id="avoidFull"> Skip full servers</label>
+  <label class="tog"><input type="checkbox" id="hidePrivate"> Hide private servers</label>
+</div>
+
+<div class="card">
+  <span class="lbl">Theme</span>
+  <div class="swatches" id="swatches"></div>
+  <label class="tog" style="margin-top:7px"><input type="checkbox" id="animatedTheme"> Animated banner</label>
+  <label class="tog"><input type="checkbox" id="globalTheme"> Tint all Roblox pages</label>
+  <label class="tog"><input type="checkbox" id="trackPlaytime"> Track playtime</label>
+</div>
+
+<div class="card">
+  <span class="lbl">Updates</span>
+  <label class="tog"><input type="checkbox" id="autoUpdateCheck"> Check for updates automatically</label>
+  <p class="ping-sub" style="margin-top:4px">The check reads a signed file from your host. Remote settings from it apply straight away; a new build still needs one manual reload, because a browser will not let an extension rewrite its own files.</p>
+  <div class="verline" style="margin-top:7px">
+    <span id="verNow">—</span>
+    <span id="verChecked"></span>
+  </div>
+</div>
+
+<footer>
+  <a href="#" id="dashLink">Open dashboard →</a>
+  <button class="btn" id="themeBtn" type="button">Light</button>
+</footer>
+
+<script src="lib/verify.js"></script>
+<script src="popup.js"></script>
+</body>
+</html>

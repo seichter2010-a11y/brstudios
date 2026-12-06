@@ -1,0 +1,967 @@
+﻿<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dashboard — B_RStudios</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%237c5cff'/%3E%3Ctext x='32' y='43' font-family='Segoe UI,sans-serif' font-size='23' font-weight='700' fill='%230b0b12' text-anchor='middle'%3EBR%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<canvas id="glow" aria-hidden="true"></canvas>
+
+<header class="nav">
+  <div class="wrap nav-in">
+    <a class="brand" href="index.html"><span class="logo">BR</span><span>B_RStudios<small>Roblox Extension</small></span></a>
+    <nav class="nav-links">
+      <a href="index.html">Overview</a>
+      <a href="features.html">Features</a>
+      <a href="free.html">Free</a>
+      <a href="dashboard.html">Dashboard</a>
+      <a href="download.html">Download</a>
+    </nav>
+    <div class="nav-right">
+      <div class="bgpick" id="bgPick">
+        <button class="btn ghost small" id="bgPickBtn" type="button" aria-haspopup="true" aria-expanded="false">Background</button>
+        <div class="bgpick-menu" id="bgPickMenu" hidden></div>
+      </div>
+      <button class="btn ghost small" id="themeBtn" type="button">Light</button>
+      <a class="btn primary small" href="index.html">Back to site</a>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="dash-head">
+    <div>
+      <h1>Dashboard</h1>
+      <p>These settings are what the extension applies on roblox.com. Copy the sync code when you are done.</p>
+      <p class="note" style="margin-top:6px">Free, always — no account, no subscription, no Roblox Plus required.</p>
+    </div>
+    <div class="row" style="display:flex;gap:8px">
+      <button class="btn ghost small" id="exportBtn" type="button">Export JSON</button>
+      <button class="btn ghost small" id="resetBtn" type="button">Reset</button>
+    </div>
+  </div>
+
+  <div class="dash-grid">
+    <div>
+      <div class="panel">
+        <div class="panel-head">
+          <h2>Server picking</h2>
+          <span class="note" id="regionNote"></span>
+        </div>
+
+        <div class="field">
+          <span class="field-label">Preferred city</span>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <select class="input" id="regionCity" style="flex:1;min-width:180px"></select>
+            <button class="btn ghost small" id="detectBtn" type="button">Measure my connection</button>
+          </div>
+          <p class="note" style="margin-top:8px" id="detectNote">Measurement times five real requests from this browser. The colour bands on server rows then come from your own result, not a fixed table.</p>
+          <div class="city-table" id="cityTable"></div>
+        </div>
+
+        <div class="field">
+          <span class="field-label">Sort servers by</span>
+          <div class="seg" data-seg="sortMode">
+            <button type="button" data-val="ping">Lowest ping</button>
+            <button type="button" data-val="smallest">Smallest first</button>
+            <button type="button" data-val="newest">Newest</button>
+            <button type="button" data-val="oldest">Oldest</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <span class="field-label">Maximum players per server</span>
+          <div class="seg" data-seg="maxPlayers">
+            <button type="button" data-val="0">Any</button>
+            <button type="button" data-val="20">Under 20</button>
+            <button type="button" data-val="35">Under 35</button>
+            <button type="button" data-val="45">Under 45</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="tog"><input type="checkbox" id="avoidFull"><u></u>Skip full servers</label>
+        </div>
+        <div class="field">
+          <label class="tog"><input type="checkbox" id="hidePrivate"><u></u>Hide private servers</label>
+        </div>
+        <div class="field">
+          <label class="tog"><input type="checkbox" id="randomButton"><u></u>Add a Random server button next to Play</label>
+        </div>
+        <div class="field">
+          <label class="tog"><input type="checkbox" id="quickPlay"><u></u>Quick play on experience thumbnails</label>
+        </div>
+        <div class="field">
+          <label class="tog"><input type="checkbox" id="badges"><u></u>Show latency badges on the server list</label>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head"><h2>Site background</h2></div>
+        <p class="note" style="margin:-4px 0 12px">The page backdrop for this website and the dashboard. Animated, drawn in CSS, nothing downloaded.</p>
+        <div class="field">
+          <span class="field-label">Backdrop</span>
+          <div class="swatches" id="siteBgSwatches"></div>
+        </div>
+        <div class="field">
+          <span class="field-label">Custom colours</span>
+          <div style="display:flex;align-items:center;gap:8px">
+            <input type="color" id="siteBgFrom" value="#4c2fa8" aria-label="Site background colour one"
+              style="width:30px;height:24px;border:1px solid var(--line);border-radius:6px;background:none;padding:0;cursor:pointer">
+            <input type="color" id="siteBgTo" value="#12b3a8" aria-label="Site background colour two"
+              style="width:30px;height:24px;border:1px solid var(--line);border-radius:6px;background:none;padding:0;cursor:pointer">
+            <span class="note" id="siteBgNote"></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head"><h2>Profile theme</h2></div>
+
+        <div class="theme-preview">
+          <div class="tp-cover" id="tpCover" data-theme="aurora"></div>
+          <div class="tp-body">
+            <div class="tp-avatar" id="tpAvatar">BR</div>
+            <div class="tp-name" id="tpName">B_RStudios</div>
+            <div class="tp-group" id="tpGroup">Group · B_RStudios</div>
+            <p class="tp-bio" id="tpBio"></p>
+          </div>
+        </div>
+
+        <div class="field">
+          <span class="field-label">Banner theme</span>
+          <div class="swatches" id="themeSwatches"></div>
+          <div style="display:flex;align-items:center;gap:8px;margin-top:9px">
+            <span class="note" style="font-size:9.5px;letter-spacing:.1em;text-transform:uppercase">Custom</span>
+            <input type="color" id="customCoverFrom" value="#4c2fa8" aria-label="Custom cover colour one"
+              style="width:30px;height:24px;border:1px solid var(--line);border-radius:6px;background:none;padding:0;cursor:pointer">
+            <input type="color" id="customCoverTo" value="#12b3a8" aria-label="Custom cover colour two"
+              style="width:30px;height:24px;border:1px solid var(--line);border-radius:6px;background:none;padding:0;cursor:pointer">
+          </div>
+        </div>
+        <div class="field">
+          <span class="field-label">Accent</span>
+          <div class="swatches" id="accentSwatches"></div>
+        </div>
+        <div class="field">
+          <label class="tog"><input type="checkbox" id="animatedTheme"><u></u>Animated cover</label>
+        </div>
+        <div class="field">
+          <label class="tog"><input type="checkbox" id="globalTheme"><u></u>Use the cover as the page background</label>
+          <p class="note">Roblox's light theme draws dark text on transparent panels, so this switches Roblox to its own dark theme while the background is on. Turning it off restores your theme.</p>
+        </div>
+        <div class="field">
+          <span class="field-label">Background strength</span>
+          <div style="display:flex;align-items:center;gap:12px">
+            <input type="range" id="themeOpacity" min="20" max="100" step="5" style="flex:1;accent-color:var(--accent)">
+            <span class="note" id="opacityVal" style="min-width:40px;text-align:right">100%</span>
+          </div>
+        </div>
+
+        <div class="field">
+          <span class="field-label">Profile name</span>
+          <input class="input" id="profileName" maxlength="24" type="text">
+        </div>
+        <div class="field">
+          <span class="field-label">Bio</span>
+          <input class="input" id="profileBio" maxlength="120" type="text">
+        </div>
+        <div class="field">
+          <span class="field-label">Discord tag (13+)</span>
+          <input class="input" id="discordTag" maxlength="40" type="text" placeholder="username">
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2>Playtime</h2>
+          <label class="tog" style="font-size:11.5px"><input type="checkbox" id="trackPlaytime"><u></u>Track</label>
+        </div>
+        <div class="playtime" id="playtime"></div>
+        <p class="note" style="margin-top:12px">
+          Shown here as a preview. Real tracking counts time while a Roblox tab is focused on a running experience.
+        </p>
+      </div>
+    </div>
+
+    <aside>
+      <div class="panel">
+        <div class="panel-head"><h2>Identity</h2></div>
+        <p class="note" style="margin-top:0">Badges are earned from Roblox's own public data — your account id, your B_RStudios group rank, and Roblox's verified flag. Nothing here can be typed in by hand.</p>
+        <div class="field">
+          <span class="field-label">Roblox username</span>
+          <div style="display:flex;gap:7px">
+            <input class="input" id="identityName" type="text" placeholder="B_RStudios" style="flex:1">
+            <button class="btn ghost small" id="identityCheck" type="button" data-needs-server>Check</button>
+          </div>
+          <div class="id-preview" id="idPreview"></div>
+        </div>
+        <div class="field">
+          <span class="field-label">Badge types</span>
+          <ul class="id-legend">
+            <li><span class="id-chip id-owner">Owner</span> the B_RStudios account itself</li>
+            <li><span class="id-chip id-staff">Staff</span> rank 200+ in the group</li>
+            <li><span class="id-chip id-member">Member</span> any group rank</li>
+            <li><span class="id-chip id-verified">Verified</span> Roblox's own verified badge</li>
+            <li><span class="id-chip id-early">Extension</span> seen using this extension</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head"><h2>Presence host</h2></div>
+        <p class="note" style="margin-top:0">
+          Browsers cannot see which extensions another machine has installed. To let players see
+          each other, every install has to talk to one shared address.
+        </p>
+        <div class="field">
+          <span class="field-label">Host address</span>
+          <div style="display:flex;gap:7px">
+            <input class="input" id="hostUrl" type="text" placeholder="http://127.0.0.1:4321" style="flex:1">
+            <button class="btn ghost small" id="hostCheck" type="button" data-needs-server>Test</button>
+          </div>
+          <p class="note" id="hostNote" style="margin-top:7px">
+            The default is this machine, so only this browser appears in the roster. Put the same
+            public address in every install to see other players.
+          </p>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head"><h2>Sync code</h2></div>
+        <div class="sync-box">
+          <b>Apply these settings in the extension</b>
+          <p>Install the extension, open its popup, paste this code. It contains no account data.</p>
+          <div class="codebox">
+            <code id="syncCode">—</code>
+            <button class="btn ghost small" id="copySync" type="button">Copy</button>
+          </div>
+        </div>
+        <div class="field" style="margin-top:14px">
+          <span class="field-label">Or paste a code here</span>
+          <div style="display:flex;gap:7px">
+            <input class="input" id="pasteCode" type="text" placeholder="Paste…" style="flex:1">
+            <button class="btn ghost small" id="applyCode" type="button">Apply</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head"><h2>Your activity</h2></div>
+        <div class="stat-row">
+          <div class="stat"><span>Hours</span><b id="statHours">12.3</b></div>
+          <div class="stat"><span>Games</span><b id="statGames">4</b></div>
+          <div class="stat"><span>Top ping</span><b id="statPing">—</b></div>
+        </div>
+        <p class="note" style="margin-top:12px" id="pingNote">Test your connection to see the fastest ping this browser can reach.</p>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head"><h2>Extension</h2></div>
+        <ol class="plan-list" style="margin:0">
+          <li><a href="download.html">Download the ZIP</a> and unzip it</li>
+          <li>Open <code>chrome://extensions</code></li>
+          <li>Enable Developer mode, then Load unpacked</li>
+          <li>Paste the sync code in the popup</li>
+        </ol>
+        <p class="note warn" style="margin-top:12px">
+          Roblox stopped returning server region in its public API. "Preferred city" ranks by measured
+          ping, which is the same thing for lag purposes — not the literal datacenter name.
+        </p>
+      </div>
+    </aside>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap foot-in">
+    <div><span>Unofficial fan tool. Not affiliated with Roblox Corporation.</span></div>
+    <div class="foot-links"><a href="index.html">Overview</a><a href="features.html">Features</a><a href="free.html">Free</a><a href="download.html">Download</a><a href="privacy.html">Privacy</a></div>
+  </div>
+</footer>
+
+<div class="toast"></div>
+<script src="site.js"></script>
+<script src="served.js"></script>
+<script>
+const THEMES = ["aurora", "dusk", "ocean", "ember", "slate", "mono", "candy", "lime"];
+const ACCENTS = ["#7c5cff", "#19e0c8", "#ff5c8a", "#ffb020", "#4cc2ff", "#a3e635"];
+
+const CITIES = [
+  ["auto", "Automatic (best measured)", 0],
+  ["ams", "Amsterdam", 75],
+  ["fra", "Frankfurt", 45],
+  ["lon", "London", 105],
+  ["par", "Paris", 90],
+  ["sto", "Stockholm", 120],
+  ["waw", "Warsaw", 115],
+  ["iad", "Virginia", 140],
+  ["chi", "Chicago", 165],
+  ["lax", "Los Angeles", 215],
+  ["dfw", "Dallas", 185],
+  ["sgp", "Singapore", 240],
+  ["hnd", "Tokyo", 230],
+  ["syd", "Sydney", 265],
+  ["gru", "São Paulo", 200],
+  ["any", "Anywhere", 0],
+];
+
+const $ = (s) => document.querySelector(s);
+const $$ = (s) => Array.from(document.querySelectorAll(s));
+
+/* ---------- region ---------- */
+function fillCities() {
+  const sel = $("#regionCity");
+  sel.innerHTML = "";
+  for (const [val, label] of CITIES) {
+    const o = document.createElement("option");
+    o.value = val;
+    o.textContent = label;
+    sel.appendChild(o);
+  }
+  sel.value = Site.settings.regionCity || "auto";
+  renderCityTable();
+}
+
+/* The dashboard lives on a plain web page, so a normal cross-origin read of
+ * Roblox's API is blocked by CORS. A no-cors request still completes over the
+ * real network though, and its duration is a genuine browser→Roblox round
+ * trip. The body is opaque; we only need the timing. */
+async function timedRoblox(url) {
+  const t0 = performance.now();
+  await fetch(url, { mode: "no-cors", cache: "no-store", credentials: "omit", redirect: "follow" });
+  return performance.now() - t0;
+}
+
+/* Fallback path through the local proxy, used only if direct timing fails. */
+async function timedProxy(url) {
+  const t0 = performance.now();
+  const res = await fetch(url, { cache: "no-store" });
+  await res.text();
+  if (!res.ok) throw new Error("status " + res.status);
+  return performance.now() - t0;
+}
+
+function median(list) {
+  const s = list.slice().sort((a, b) => a - b);
+  if (!s.length) return null;
+  const mid = s.length >> 1;
+  return s.length % 2 ? s[mid] : (s[mid - 1] + s[mid]) / 2;
+}
+
+function nearestCity(ms) {
+  if (ms == null) return null;
+  let best = null;
+  for (const [id, label, budget] of CITIES) {
+    if (!budget) continue;
+    const gap = Math.abs(ms - budget);
+    if (!best || gap < best.gap) best = { id, label, budget, gap };
+  }
+  return best;
+}
+
+function renderCityTable(readings) {
+  const box = $("#cityTable");
+  if (!box) return;
+  box.innerHTML = "";
+  const ms = readings?.median;
+  const best = nearestCity(ms);
+  for (const [id, label, budget] of CITIES) {
+    if (!budget) continue;
+    const row = document.createElement("div");
+    row.className = "city-row" + (best && best.id === id ? " on" : "");
+    row.innerHTML = '<span class="city-name"></span><span class="city-bar"><i></i></span><span class="city-ms"></span>';
+    row.querySelector(".city-name").textContent = label;
+    row.querySelector(".city-ms").textContent = "≤ " + budget + " ms";
+    const pct = ms ? Math.max(5, Math.min(100, Math.round((budget / Math.max(1, ms)) * 55))) : 20;
+    row.querySelector(".city-bar i").style.width = pct + "%";
+    box.appendChild(row);
+  }
+}
+
+async function detect() {
+  const btn = $("#detectBtn");
+  const note = $("#detectNote");
+  btn.disabled = true;
+  btn.textContent = "Measuring…";
+  note.textContent = "Timing real round trips from this browser to Roblox…";
+
+  const base = "https://users.roblox.com/v1/users/1?_brs=1";
+  const samples = [];
+  let via = "roblox";
+
+  /* one warm-up request so TLS setup does not inflate the first sample */
+  try {
+    await timedRoblox(base + "&warm=" + Date.now());
+  } catch {
+    /* ignore; the sample loop decides what to report */
+  }
+
+  for (let i = 0; i < 5; i++) {
+    try {
+      samples.push(await timedRoblox(base + "&_=" + Date.now() + "-" + i));
+    } catch {
+      /* a blocked sample is skipped, not counted as zero */
+    }
+  }
+
+  if (!samples.length) {
+    via = "proxy";
+    for (let i = 0; i < 5; i++) {
+      try {
+        samples.push(await timedProxy("/api/servers?placeId=920587237&_=" + Date.now() + "-" + i));
+      } catch {
+        /* skip */
+      }
+    }
+  }
+
+  btn.disabled = false;
+  btn.textContent = "Measure my connection";
+
+  if (!samples.length) {
+    note.textContent = window.BRS_SERVER && window.BRS_SERVER.up === false
+      ? "Roblox could not be timed directly from this browser, and the fallback proxy needs the local server, which is not running here. Try again on a different network, or run node server.js."
+      : "Could not reach Roblox or the local proxy. Check the connection, then try again.";
+    $("#pingNote").textContent = "Measurement failed — nothing was recorded.";
+    return;
+  }
+
+  /* discard the slowest outlier when there are enough samples: one stalled
+   * retransmit should not define the connection */
+  const sorted = samples.slice().sort((a, b) => a - b);
+  const usable = sorted.length >= 4 ? sorted.slice(0, sorted.length - 1) : sorted;
+
+  const value = median(usable);
+  const round = Math.round(value);
+  const best = nearestCity(round);
+  const band = round <= 70 ? "good" : round <= 140 ? "mid" : "far";
+
+  $("#statPing").textContent = round + " ms";
+  $("#statPing").className = band;
+  $("#statPing").parentElement.title = via === "proxy" ? "Measured through the local proxy" : "Measured directly from this browser to Roblox";
+  $("#pingNote").textContent =
+    `Median of ${usable.length} direct round trips to Roblox: ${round} ms` +
+    (via === "proxy" ? " (via the local proxy — direct timing was blocked)." : ".");
+
+  const readings = {
+    median: round,
+    min: Math.round(Math.min(...usable)),
+    max: Math.round(Math.max(...usable)),
+    samples: usable.map((n) => Math.round(n)),
+    via,
+    at: Date.now(),
+  };
+
+  Site.set({ latency: readings });
+  renderCityTable(readings);
+
+  if (best) {
+    $("#regionCity").value = best.id;
+    Site.set({ regionCity: best.id, detectConnection: true });
+    note.textContent = `Measured ${round} ms. Nearest city by your own ping: ${best.label}.`;
+  }
+  renderRegionNote();
+}
+
+function renderRegionNote() {
+  const mode = Site.settings.regionCity;
+  $("#regionNote").textContent =
+    mode === "auto" ? "Automatic" : CITIES.find((c) => c[0] === mode)?.[1] ?? mode;
+}
+
+/* ---------- identity ---------- */
+const BADGE_LABEL = { owner: "Owner", staff: "Staff", member: "Member", verified: "Verified", early: "Extension", user: "User" };
+
+function renderIdentityPreview(identity) {
+  const box = $("#idPreview");
+  if (!box) return;
+  if (!identity) {
+    box.innerHTML = `<span class="note">No account checked yet.</span>`;
+    return;
+  }
+  box.innerHTML = "";
+  const chips = document.createElement("div");
+  chips.className = "id-chips";
+  for (const b of identity.badges || []) {
+    const chip = document.createElement("span");
+    chip.className = "id-chip id-" + b;
+    chip.textContent = BADGE_LABEL[b] || b;
+    chips.appendChild(chip);
+  }
+  box.appendChild(chips);
+  const line = document.createElement("p");
+  line.className = "note";
+  line.style.marginTop = "6px";
+  const bits = [];
+  if (identity.name) bits.push("@" + identity.name);
+  if (identity.userId) bits.push("id " + identity.userId);
+  if (identity.groupRank != null) bits.push("group rank " + identity.groupRank);
+  if (identity.owner) bits.push("owner account");
+  line.textContent = bits.join(" · ");
+  box.appendChild(line);
+}
+
+async function checkIdentity(username) {
+  const btn = $("#identityCheck");
+  const raw = String(username || $("#identityName")?.value || "").trim();
+  if (!raw) return;
+  btn.disabled = true;
+  btn.textContent = "Checking…";
+  try {
+    const res = await fetch("/api/identity?username=" + encodeURIComponent(raw), { cache: "no-store" });
+    const body = await res.json();
+    if (!res.ok) throw new Error(body.error || "lookup failed");
+    renderIdentityPreview(body);
+    Site.set({ username: raw });
+    Site.toast(`Checked @${body.name || raw}`);
+  } catch (err) {
+    /* On a static host this is almost always a missing local server, not a bad
+     * username — say which, instead of echoing a JSON parse error. */
+    const offline = window.BRS_SERVER && window.BRS_SERVER.up === false;
+    $("#idPreview").innerHTML = offline
+      ? `<span class="note">Identity lookup needs the local server. This copy is hosted as static files, so <code>/api/identity</code> does not exist here. Run <code>node server.js</code> and open http://127.0.0.1:4321 to use it.</span>`
+      : `<span class="note">Could not check that username: ${String(err.message || err)}</span>`;
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "Check";
+  }
+}
+
+/* ---------- host ---------- */
+async function testHost() {
+  const btn = $("#hostCheck");
+  const note = $("#hostNote");
+  const raw = String($("#hostUrl")?.value || "").trim().replace(/\/+$/, "");
+  btn.disabled = true;
+  btn.textContent = "Testing…";
+  try {
+    const t0 = performance.now();
+    const res = await fetch(raw + "/api/ping?_=" + Date.now(), { cache: "no-store" });
+    const text = await res.text();
+    const ms = Math.round(performance.now() - t0);
+    if (!res.ok || text.trim() !== "pong") throw new Error("unexpected response");
+    note.textContent = `Host answered in ${ms} ms. Presence will use ${raw}.`;
+    Site.set({ siteUrl: raw });
+    Site.toast("Host reachable");
+  } catch (err) {
+    const offline = window.BRS_SERVER && window.BRS_SERVER.up === false;
+    note.textContent = offline
+      ? `Cannot reach a host at ${raw} from this page. If ${raw} is this machine, start it with node server.js; if it is a deployed copy of the site, it has no /api routes.`
+      : `Host did not answer at ${raw}. Check the address, or start the server with node server.js.`;
+    Site.toast("Host unreachable");
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "Test";
+  }
+}
+
+/* ---------- site backdrop ---------- */
+const SITE_BG = {
+  default: "linear-gradient(135deg,#0b0b13,#12121d)",
+  aurora: "linear-gradient(135deg,#221a4d,#4c2fa8 45%,#12b3a8)",
+  dusk: "linear-gradient(135deg,#2b1440,#6d2a63 50%,#c14a5c)",
+  ocean: "linear-gradient(135deg,#08243f,#0d5b7a 50%,#1fa9a0)",
+  ember: "linear-gradient(135deg,#2a0d13,#8a2b22 50%,#e08a3c)",
+  slate: "linear-gradient(135deg,#181b26,#333a52 50%,#5f6b8c)",
+  mono: "linear-gradient(135deg,#111114,#3a3a42 55%,#8d8d99)",
+  candy: "linear-gradient(135deg,#3a1050,#8f2d9e 45%,#ff7ab6)",
+  lime: "linear-gradient(135deg,#0e2a12,#2f6b23 50%,#a8d94a)",
+};
+
+function renderSiteBg() {
+  const box = $("#siteBgSwatches");
+  if (!box) return;
+  box.innerHTML = "";
+  const s = Site.settings;
+  for (const [id, grad] of Object.entries(SITE_BG)) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "sw";
+    b.style.background = grad;
+    b.style.width = "30px";
+    b.style.height = "30px";
+    b.style.borderRadius = "9px";
+    b.style.cursor = "pointer";
+    const on = (s.siteBg || "default") === id;
+    b.style.border = on ? "2px solid var(--fg)" : "2px solid transparent";
+    b.title = id === "default" ? "Default" : id[0].toUpperCase() + id.slice(1);
+    b.addEventListener("click", () => {
+      Site.set({ siteBg: id });
+      renderSiteBg();
+    });
+    box.appendChild(b);
+  }
+  const custom = document.createElement("button");
+  custom.type = "button";
+  custom.className = "sw";
+  custom.style.width = "30px";
+  custom.style.height = "30px";
+  custom.style.borderRadius = "9px";
+  custom.style.cursor = "pointer";
+  custom.style.background =
+    s.siteBg === "custom" ? `linear-gradient(135deg,${s.customCoverFrom},${s.customCoverTo})` : "rgba(128,128,160,.16)";
+  custom.style.border = s.siteBg === "custom" ? "2px solid var(--fg)" : "2px dashed rgba(148,148,176,.5)";
+  custom.style.color = "var(--muted)";
+  custom.textContent = s.siteBg === "custom" ? "" : "+";
+  custom.title = "Custom background colours";
+  custom.addEventListener("click", () => {
+    Site.set({ siteBg: "custom" });
+    renderSiteBg();
+  });
+  box.appendChild(custom);
+
+  if ($("#siteBgFrom")) $("#siteBgFrom").value = s.customCoverFrom || "#4c2fa8";
+  if ($("#siteBgTo")) $("#siteBgTo").value = s.customCoverTo || "#12b3a8";
+  if ($("#siteBgNote")) {
+    $("#siteBgNote").textContent =
+      (s.siteBg || "default") === "default" ? "Default near-black canvas" : "Animated";
+  }
+}
+
+/* ---------- theme ---------- */
+
+/* Cover presets, matching COVER_PRESETS in extension/content.js. */
+const COVER_GRAD = {
+  aurora: "linear-gradient(135deg,#221a4d,#4c2fa8 45%,#12b3a8)",
+  dusk: "linear-gradient(135deg,#2b1440,#6d2a63 50%,#c14a5c)",
+  ocean: "linear-gradient(135deg,#08243f,#0d5b7a 50%,#1fa9a0)",
+  ember: "linear-gradient(135deg,#2a0d13,#8a2b22 50%,#e08a3c)",
+  slate: "linear-gradient(135deg,#181b26,#333a52 50%,#5f6b8c)",
+  mono: "linear-gradient(135deg,#111114,#3a3a42 55%,#8d8d99)",
+  candy: "linear-gradient(135deg,#3a1050,#8f2d9e 45%,#ff7ab6)",
+  lime: "linear-gradient(135deg,#0e2a12,#2f6b23 50%,#a8d94a)",
+};
+
+function renderThemes() {
+  const tw = $("#themeSwatches");
+  tw.innerHTML = "";
+  const custom = Site.settings.coverMode === "custom";
+  for (const t of THEMES) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "sw";
+    b.style.background = COVER_GRAD[t];
+    b.style.width = "30px";
+    b.style.height = "30px";
+    b.style.borderRadius = "9px";
+    b.style.backgroundSize = "100% 100%";
+    b.style.cursor = "pointer";
+    b.style.border = !custom && t === Site.settings.profileTheme ? "2px solid var(--fg)" : "2px solid transparent";
+    b.title = t[0].toUpperCase() + t.slice(1);
+    b.addEventListener("click", () => {
+      Site.set({ profileTheme: t, coverMode: "preset", profile: { banner: t } });
+      renderThemes();
+      renderPreview();
+    });
+    tw.appendChild(b);
+  }
+
+  /* custom pair */
+  {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "sw";
+    b.style.width = "30px";
+    b.style.height = "30px";
+    b.style.borderRadius = "9px";
+    b.style.cursor = "pointer";
+    b.style.background =
+      Site.settings.coverMode === "custom"
+        ? `linear-gradient(135deg,${Site.settings.customCoverFrom},${Site.settings.customCoverTo})`
+        : "rgba(128,128,160,.16)";
+    b.style.border = custom ? "2px solid var(--fg)" : "2px dashed rgba(148,148,176,.5)";
+    b.style.color = "var(--muted)";
+    b.textContent = Site.settings.coverMode === "custom" ? "" : "+";
+    b.title = "Custom two-colour cover";
+    b.addEventListener("click", () => {
+      Site.set({ coverMode: "custom" });
+      renderThemes();
+      renderPreview();
+    });
+    tw.appendChild(b);
+  }
+
+  const aw = $("#accentSwatches");
+  aw.innerHTML = "";
+  for (const c of ACCENTS) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.style.background = c;
+    b.style.width = "26px";
+    b.style.height = "26px";
+    b.style.borderRadius = "8px";
+    b.style.cursor = "pointer";
+    b.style.border = c === Site.settings.accent ? "2px solid var(--fg)" : "2px solid transparent";
+    b.title = c;
+    b.addEventListener("click", () => {
+      Site.set({ accent: c });
+      renderThemes();
+      renderPreview();
+    });
+    aw.appendChild(b);
+  }
+}
+
+function renderPreview() {
+  const s = Site.settings;
+  const cover = $("#tpCover");
+  cover.classList.toggle("anim", s.animatedTheme);
+  if (s.coverMode === "custom") {
+    cover.style.background = `linear-gradient(135deg, ${s.customCoverFrom}, ${s.customCoverTo})`;
+    cover.removeAttribute("data-theme");
+  } else {
+    cover.style.background = "";
+    cover.dataset.theme = s.profileTheme;
+  }
+  const from = $("#customCoverFrom");
+  if (from) from.value = s.customCoverFrom || "#4c2fa8";
+  const to = $("#customCoverTo");
+  if (to) to.value = s.customCoverTo || "#12b3a8";
+  $("#tpAvatar").textContent = initials(s.profile.display);
+  $("#tpName").textContent = s.profile.display || "player";
+  $("#tpGroup").textContent = "Group · " + (s.profile.group || "none");
+  $("#tpBio").textContent = s.profile.bio || "";
+  $("#opacityVal").textContent = s.themeOpacity + "%";
+}
+
+function initials(name) {
+  const clean = String(name || "").replace(/[^A-Za-z0-9_ ]/g, "");
+  const parts = clean.split(/[_ ]+/).filter(Boolean);
+  if (!parts.length) return "BR";
+  if (parts.length > 1) return (parts[0][0] + parts[1][0]).toUpperCase();
+  const w = parts[0];
+  const camel = w.slice(1).search(/[A-Z]/);
+  if (camel >= 0) return (w[0] + w[camel + 1]).toUpperCase();
+  return w.slice(0, 2).toUpperCase();
+}
+
+/* ---------- playtime ---------- */
+function renderPlaytime() {
+  const box = $("#playtime");
+  box.innerHTML = "";
+  const rows = Site.settings.playtime.slice().sort((a, b) => b.minutes - a.minutes);
+  const max = Math.max(1, ...rows.map((r) => r.minutes));
+  for (const r of rows) {
+    const el = document.createElement("div");
+    el.className = "pt-row";
+    el.innerHTML = `<span class="name"></span><span class="bar"><i></i></span><span class="h"></span>`;
+    el.querySelector(".name").textContent = r.name;
+    el.querySelector(".bar i").style.width = Math.round((r.minutes / max) * 100) + "%";
+    el.querySelector(".h").textContent = (r.minutes / 60).toFixed(1) + "h";
+    box.appendChild(el);
+  }
+  const total = rows.reduce((a, b) => a + b.minutes, 0);
+  $("#statHours").textContent = (total / 60).toFixed(1);
+  $("#statGames").textContent = String(rows.length);
+}
+
+/* ---------- sync ---------- */
+function renderSync() {
+  $("#syncCode").textContent = Site.makeSyncCode();
+}
+
+/* ---------- bindings ---------- */
+function bindSeg(key) {
+  $$(`[data-seg="${key}"] button`).forEach((b) => {
+    b.addEventListener("click", () => {
+      const raw = b.dataset.val;
+      const val = key === "maxPlayers" ? Number(raw) : raw;
+      Site.set({ [key]: val });
+      syncSegs();
+    });
+  });
+}
+
+function syncSegs() {
+  $$("[data-seg]").forEach((group) => {
+    const key = group.dataset.seg;
+    group.querySelectorAll("button").forEach((b) => {
+      const v = key === "maxPlayers" ? Number(b.dataset.val) : b.dataset.val;
+      b.classList.toggle("on", v === Site.settings[key]);
+    });
+  });
+}
+
+function syncInputs() {
+  const s = Site.settings;
+  $("#avoidFull").checked = s.avoidFull;
+  $("#hidePrivate").checked = s.hidePrivate;
+  $("#randomButton").checked = s.randomButton;
+  $("#quickPlay").checked = s.quickPlay;
+  $("#badges").checked = s.badges;
+  $("#animatedTheme").checked = s.animatedTheme;
+  $("#globalTheme").checked = s.globalTheme;
+  $("#trackPlaytime").checked = s.trackPlaytime;
+  $("#themeOpacity").value = s.themeOpacity;
+  if ($("#customCoverFrom")) $("#customCoverFrom").value = s.customCoverFrom || "#4c2fa8";
+  if ($("#customCoverTo")) $("#customCoverTo").value = s.customCoverTo || "#12b3a8";
+  $("#profileName").value = s.profile.display;
+  $("#profileBio").value = s.profile.bio;
+  $("#discordTag").value = s.discordTag || "";
+}
+
+for (const key of ["sortMode", "maxPlayers"]) bindSeg(key);
+
+const TOGGLES = {
+  avoidFull: "avoidFull",
+  hidePrivate: "hidePrivate",
+  randomButton: "randomButton",
+  quickPlay: "quickPlay",
+  badges: "badges",
+  animatedTheme: "animatedTheme",
+  globalTheme: "globalTheme",
+  trackPlaytime: "trackPlaytime",
+};
+
+for (const [id, key] of Object.entries(TOGGLES)) {
+  $("#" + id).addEventListener("change", (e) => {
+    Site.set({ [key]: e.target.checked });
+    if (key === "animatedTheme" || key === "globalTheme") renderPreview();
+  });
+}
+
+$("#themeOpacity").addEventListener("input", (e) => {
+  $("#opacityVal").textContent = e.target.value + "%";
+});
+$("#themeOpacity").addEventListener("change", (e) => {
+  Site.set({ themeOpacity: Number(e.target.value) });
+});
+
+for (const id of ["customCoverFrom", "customCoverTo"]) {
+  const node = $("#" + id);
+  if (!node) continue;
+  node.addEventListener("change", (e) => {
+    Site.set({ [id]: e.target.value, coverMode: "custom" });
+    renderThemes();
+    renderPreview();
+    renderSiteBg();
+  });
+}
+
+for (const id of ["siteBgFrom", "siteBgTo"]) {
+  const node = $("#" + id);
+  if (!node) continue;
+  node.addEventListener("change", (e) => {
+    Site.set({ [id]: e.target.value, siteBg: "custom" });
+    renderSiteBg();
+    if (Site.settings.coverMode === "custom") {
+      renderThemes();
+      renderPreview();
+    }
+  });
+}
+
+$("#profileName").addEventListener("input", (e) => {
+  Site.set({ profile: { display: e.target.value || "player" } });
+  renderPreview();
+});
+$("#profileBio").addEventListener("input", (e) => {
+  Site.set({ profile: { bio: e.target.value } });
+  renderPreview();
+});
+$("#discordTag").addEventListener("input", (e) => {
+  Site.set({ discordTag: e.target.value });
+});
+
+$("#regionCity").addEventListener("change", (e) => {
+  Site.set({ regionCity: e.target.value });
+  renderRegionNote();
+});
+$("#detectBtn").addEventListener("click", detect);
+
+$("#identityCheck").addEventListener("click", () => checkIdentity());
+$("#identityName").addEventListener("keydown", (e) => {
+  if (e.key === "Enter") checkIdentity();
+});
+$("#hostCheck").addEventListener("click", testHost);
+$("#hostUrl").addEventListener("change", (e) => {
+  Site.set({ siteUrl: String(e.target.value || "").trim().replace(/\/+$/, "") });
+});
+
+$("#copySync").addEventListener("click", async () => {
+  const code = Site.makeSyncCode();
+  try {
+    await navigator.clipboard.writeText(code);
+    Site.toast("Sync code copied");
+  } catch {
+    Site.toast(code, 6000);
+  }
+});
+
+$("#exportBtn").addEventListener("click", () => {
+  const blob = new Blob([JSON.stringify(Site.settings, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "brstudios-settings.json";
+  a.click();
+  URL.revokeObjectURL(a.href);
+  Site.toast("Settings exported");
+});
+
+$("#resetBtn").addEventListener("click", () => {
+  if (!confirm("Reset every setting on this device?")) return;
+  Site.reset();
+  fillCities();
+  syncSegs();
+  syncInputs();
+  renderThemes();
+  renderPreview();
+  renderSiteBg();
+  renderPlaytime();
+  renderSync();
+  Site.toast("Settings reset");
+});
+
+$("#applyCode").addEventListener("click", () => {
+  const raw = $("#pasteCode").value.trim();
+  if (!raw) return;
+  try {
+    Site.set(Site.parseSyncCode(raw));
+    fillCities();
+    syncSegs();
+    syncInputs();
+    renderThemes();
+    renderPreview();
+    renderSiteBg();
+    renderSync();
+    Site.toast("Settings applied from code");
+  } catch {
+    Site.toast("That code is not valid.");
+  }
+});
+
+document.addEventListener("site:change", () => {
+  renderSync();
+});
+
+/* boot */
+fillCities();
+syncSegs();
+syncInputs();
+renderThemes();
+renderPreview();
+renderSiteBg();
+renderPlaytime();
+renderSync();
+renderRegionNote();
+
+if (Site.settings.username) {
+  $("#identityName").value = Site.settings.username;
+  checkIdentity(Site.settings.username);
+}
+if ($("#hostUrl")) $("#hostUrl").value = Site.settings.siteUrl || "http://127.0.0.1:4321";
+if (Site.settings.latency) renderCityTable(Site.settings.latency);
+
+const themeBtn = document.getElementById("themeBtn");
+themeBtn.textContent = Site.settings.theme === "dark" ? "Light" : "Dark";
+themeBtn.addEventListener("click", () => {
+  Site.set({ theme: Site.settings.theme === "dark" ? "light" : "dark" });
+  themeBtn.textContent = Site.settings.theme === "dark" ? "Light" : "Dark";
+});
+</script>
+</body>
+</html>

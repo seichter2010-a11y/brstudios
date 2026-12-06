@@ -1,0 +1,16 @@
+{
+  "selectors": {
+    "profileHeader": ".user-profile-header, #user-profile-header-bg, .profile-header:not(.profile-header-overlay), #profile-header",
+    "profileName": "#profile-header-title-container-name, [id*='title-container-name'], .profile-name, [class*='profile-name'], .text-heading-large, h1, .text-name"
+  },
+  "features": {
+    "bandFloorMs": 40,
+    "bandNearFactor": 0.6,
+    "bandMidFactor": 2.2
+  },
+  "announcement": {
+    "id": "2026-12-release-channel",
+    "text": "The signed update channel is live. Remote settings apply automatically; new builds appear in the popup.",
+    "level": "info"
+  }
+}
