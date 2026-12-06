@@ -21,6 +21,10 @@
     latency: null,
     identity: null,
     presence: [],
+    /* true when the configured host answers 404 for /api/presence: it serves
+     * the download and update feed, but hosts no roster */
+    presenceUnsupported: false,
+    presenceHost: null,
     /* Signed remote config: DOM selectors and feature flags that can change
      * without shipping a new build. Roblox reshuffles its markup often enough
      * that hardcoding every selector means a broken release every time. */
@@ -1040,12 +1044,37 @@
 
     const users = S.presence || [];
     card.innerHTML = "";
+    const hostLabel = (S.presenceHost || host).replace(/^https?:\/\//, "");
     const head = el("div", "brs-presence-head");
     head.append(el("span", "brs-toolbar-label", "B_RStudios online"));
     head.append(
-      el("span", "brs-count", users.length ? `${users.length} seen` : isLocal ? "just this browser" : "nobody yet")
+      el(
+        "span",
+        "brs-count",
+        users.length
+          ? `${users.length} seen`
+          : S.presenceUnsupported
+            ? "no roster"
+            : isLocal
+              ? "just this browser"
+              : "nobody yet"
+      )
     );
     card.appendChild(head);
+
+    /* A static host can serve the download and update feed without hosting a
+     * roster. Say that plainly instead of implying everyone is offline. */
+    if (S.presenceUnsupported && !users.length) {
+      card.appendChild(
+        el(
+          "p",
+          "brs-presence-note",
+          `${hostLabel} serves the download and update feed but no player roster, so this list stays empty by design. Set a host with a presence API in Settings to share who is online.`
+        )
+      );
+      card.appendChild(el("p", "brs-presence-foot", `Updates from ${hostLabel}`));
+      return;
+    }
 
     if (users.length) {
       const list = el("div", "brs-presence-list");
@@ -1076,7 +1105,7 @@
       );
     }
     card.appendChild(
-      el("p", "brs-presence-foot", isLocal ? "Local host — presence is per-machine." : `Reporting to ${host}`)
+      el("p", "brs-presence-foot", isLocal ? "Local host — presence is per-machine." : `Reporting to ${hostLabel}`)
     );
   }
 
@@ -1187,6 +1216,8 @@
 
       api({ type: "presence" }).then((r) => {
         S.presence = Array.isArray(r?.users) ? r.users : [];
+        S.presenceUnsupported = !!r?.unsupported;
+        S.presenceHost = r?.base || null;
         renderPresenceCard();
         renderProfileIdentity();
       });

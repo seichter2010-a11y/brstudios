@@ -7,7 +7,11 @@
     theme: "dark",
     accent: "#7c5cff",
     regionCity: "auto",
-    siteUrl: "",
+    /* The public site, matching extension/background.js and popup.js: it serves
+     * the download and the signed update feed. It is static, so /api/presence
+     * is absent there and the UI says that rather than showing an empty roster.
+     * A self-hosted copy that runs server.js is set explicitly in the dashboard. */
+    siteUrl: "https://brstudios-app.netlify.app",
     username: "",
     latency: null,
     detectConnection: true,

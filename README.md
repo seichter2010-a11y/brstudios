@@ -194,9 +194,13 @@ is no API for it, and guessing at one would be a lie.
 
 So presence is a shared list with one address: the extension POSTs a heartbeat
 (every minute via `chrome.alarms`) to `POST /api/presence` on the configured
-host, and reads back everyone currently online. The default host is the local
-one, which means **only this machine appears**. Put the same public address in
-every install and players see each other.
+host, and reads back everyone currently online.
+
+This is the one feature that needs a backend. The public site is static: it
+serves the download and the signed update feed, but `/api/presence` answers 404
+there. The extension treats that as "this host has no roster" and says so in the
+UI, rather than reporting an empty list as if everyone were offline. Point the
+Host setting at a server that implements `server.js` to get a real roster.
 
 The UI says this in plain words rather than pretending the roster is global.
 
@@ -257,6 +261,11 @@ signed with another key, is rejected before a single field is read.
 # bump "version" in extension/manifest.json first — the tool refuses a mismatch
 node tools/publish.js --version 3.1.0 --notes "What changed"
 ```
+
+The host baked into the feed defaults to the public site. `--host` overrides it,
+and a machine-local address is refused outright: in someone else's browser
+`127.0.0.1` means *their* computer, so a feed built against it can never
+download anything.
 
 That writes:
 

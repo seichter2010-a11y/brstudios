@@ -11,9 +11,7 @@
     "https://apis.roblox.com/*",
     "https://users.roblox.com/*",
     "https://groups.roblox.com/*",
-    "https://brstudios-app.netlify.app/*",
-    "http://127.0.0.1/*",
-    "http://localhost/*"
+    "https://brstudios-app.netlify.app/*"
   ],
   "optional_host_permissions": ["https://*/*", "http://*/*"],
   "background": {

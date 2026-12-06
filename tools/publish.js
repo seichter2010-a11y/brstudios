@@ -17,6 +17,11 @@ const SITE = path.join(ROOT, "site");
 const DIST = path.join(SITE, "dist");
 const PRIVATE_KEY = path.join(ROOT, "keys", "release-private.pem");
 
+/* The public home of the extension. Must stay in step with PUBLIC_SITE in
+ * extension/background.js and extension/popup.js — the feed's download URL and
+ * the address installs poll have to be the same host. */
+const PUBLIC_SITE = "https://brstudios-app.netlify.app";
+
 /* ---------- args ---------- */
 function arg(name, fallback) {
   const i = process.argv.indexOf(`--${name}`);
@@ -193,7 +198,19 @@ fs.writeFileSync(path.join(SITE, "B_RStudios-extension.zip"), zip);
 
 const sha256 = crypto.createHash("sha256").update(zip).digest("hex");
 
-const siteBase = String(arg("host", "http://127.0.0.1:4321")).replace(/\/+$/, "");
+const siteBase = String(arg("host", PUBLIC_SITE)).replace(/\/+$/, "");
+
+/* A published feed is read by other people's browsers, so a machine-local host
+ * must never end up in it: to every reader but the publisher, "127.0.0.1" is
+ * their own machine, and the download link goes nowhere. */
+if (/^https?:\/\/(127\.0\.0\.1|localhost|0\.0\.0\.0|\[::1\])(:|\/|$)/i.test(siteBase)) {
+  console.error(
+    `refusing to publish with host "${siteBase}".\n` +
+      `That address means "the reader's own machine" to everyone else.\n` +
+      `Pass a public host, e.g. --host ${PUBLIC_SITE}`
+  );
+  process.exit(1);
+}
 
 const updateDoc = {
   schema: 1,

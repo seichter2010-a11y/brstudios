@@ -953,7 +953,7 @@ if (Site.settings.username) {
   $("#identityName").value = Site.settings.username;
   checkIdentity(Site.settings.username);
 }
-if ($("#hostUrl")) $("#hostUrl").value = Site.settings.siteUrl || "";
+if ($("#hostUrl")) $("#hostUrl").value = Site.settings.siteUrl || Site.DEFAULTS.siteUrl;
 if (Site.settings.latency) renderCityTable(Site.settings.latency);
 
 const themeBtn = document.getElementById("themeBtn");

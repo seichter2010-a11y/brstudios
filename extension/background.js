@@ -324,9 +324,12 @@ async function getIdentity(maxAge = 30 * 60_000) {
 /* ---------------- 3. presence ----------------
  * Browsers cannot enumerate another machine's extensions, so "who else uses
  * this" has to be a shared list. This posts a heartbeat to the configured
- * B_RStudios host and reads back everyone currently online there. The default
- * host is the public site, so a fresh install reports in immediately; pointing
- * it at a private host is a choice, not a requirement. */
+ * B_RStudios host and reads back everyone currently online there.
+ *
+ * The default host is the public site, which serves the signed update feed but
+ * has no /api routes. Presence is therefore optional by design: when the host
+ * answers 404 for /api/presence, the UI says the roster is not hosted there
+ * rather than reporting an empty list as if everyone were offline. */
 const HEARTBEAT_MS = 60_000;
 
 function siteBase(settings) {
@@ -334,6 +337,19 @@ function siteBase(settings) {
   if (!/^https?:/i.test(raw)) return null;
   return raw.replace(/\/+$/, "");
 }
+
+/* The signed release feed is static, so a host can serve updates without
+ * serving presence. A 404 (or 501) on /api/presence means exactly that: the
+ * host is not broken, it just has no roster. Recorded so the UI can say so
+ * instead of claiming nobody is online. */
+async function markPresenceSupport(base, supported) {
+  try {
+    if (supported) await chrome.storage.local.remove("presenceUnsupported");
+    else await chrome.storage.local.set({ presenceUnsupported: { at: Date.now(), base } });
+  } catch {}
+}
+
+const NO_ENDPOINT = new Set([404, 405, 501]);
 
 async function pushPresence(settings) {
   const s = settings || (await getSettings());
@@ -356,9 +372,14 @@ async function pushPresence(settings) {
         version: chrome.runtime.getManifest().version,
       }),
     });
-    if (!res.ok) return { ok: false, status: res.status };
+    if (!res.ok) {
+      const unsupported = NO_ENDPOINT.has(res.status);
+      await markPresenceSupport(base, !unsupported);
+      return { ok: false, status: res.status, unsupported, base };
+    }
     const body = await res.json();
     await chrome.storage.local.set({ presenceAt: Date.now() });
+    await markPresenceSupport(base, true);
     return { ok: true, online: body?.online ?? null };
   } catch (err) {
     return { ok: false, error: String(err.message || err) };
@@ -373,10 +394,15 @@ async function fetchPresence(settings) {
 
   try {
     const res = await fetch(`${base}/api/presence?_=${Date.now()}`, { cache: "no-store" });
-    if (!res.ok) return { ok: false, status: res.status, users: [] };
+    if (!res.ok) {
+      const unsupported = NO_ENDPOINT.has(res.status);
+      await markPresenceSupport(base, !unsupported);
+      return { ok: false, status: res.status, unsupported, base, users: [] };
+    }
     const body = await res.json();
     const users = Array.isArray(body?.users) ? body.users : [];
     await chrome.storage.local.set({ presenceCache: { at: Date.now(), users } });
+    await markPresenceSupport(base, true);
     return { ok: true, users, count: users.length };
   } catch (err) {
     const cached = (await chrome.storage.local.get("presenceCache")).presenceCache;
@@ -765,7 +791,14 @@ chrome.runtime.onMessage.addListener((msg, _sender, respond) => {
   if (type === "presence") {
     (async () => {
       const [pushed, listed] = await Promise.all([pushPresence(), fetchPresence()]);
-      respond({ ok: listed.ok, pushed, users: listed.users || [], count: listed.count ?? 0 });
+      respond({
+        ok: listed.ok,
+        pushed,
+        users: listed.users || [],
+        count: listed.count ?? 0,
+        unsupported: !!listed.unsupported || !!pushed?.unsupported,
+        base: listed.base || pushed?.base || null,
+      });
     })();
     return true;
   }

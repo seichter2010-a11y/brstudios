@@ -699,6 +699,11 @@ async function boot() {
     $("openPresence").addEventListener("click", async () => {
       const res = await background({ type: "presence" });
       const count = res?.count ?? (res?.users || []).length;
+      if (res?.unsupported) {
+        const host = res.base ? res.base.replace(/^https?:\/\//, "") : "this host";
+        $("presenceMsg").textContent = `${host} serves the download and update feed but no player roster, so nobody is listed here.`;
+        return;
+      }
       $("presenceMsg").textContent = res?.ok
         ? `${count} ${count === 1 ? "account" : "accounts"} online on this host.`
         : "Host unreachable — check the host address.";
