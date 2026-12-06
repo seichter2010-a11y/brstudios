@@ -31,8 +31,22 @@
   /* Defaults, overridable by the signed remote config. Each is a group of
    * fallback selectors joined into one, which is what querySelector accepts. */
   const SEL_DEFAULTS = {
-    profileHeader: ".profile-header, [class*='profile-header'], #profile-header",
-    profileName: ".profile-name, [class*='profile-name'], h1, .text-name",
+    /* Roblox's current profile header is `.user-profile-header`, which sits
+     * inside `#user-profile-header-bg` and `.profile-header-overlay`.
+     * `[class*='profile-header']` was a trap twice over: querySelector returns
+     * the first match in DOCUMENT order, not selector order, and the overlay
+     * (which also holds the 3D avatar view) comes first. It also wrapped the
+     * `.user-profile-header` itself, so the cover plus its 150px padding landed
+     * across the avatar. Match the specific blocks instead, and exclude the
+     * overlay by name. */
+    profileHeader:
+      ".user-profile-header, #user-profile-header-bg, .profile-header:not(.profile-header-overlay), #profile-header",
+    /* Measured on a live profile: the display name is
+     * `#profile-header-title-container-name.text-heading-large`, and there is
+     * no `h1` and no `.profile-name` on the page at all. The old list matched
+     * nothing, so badges silently never appeared. */
+    profileName:
+      "#profile-header-title-container-name, [id*='title-container-name'], .profile-name, [class*='profile-name'], .text-heading-large, h1, .text-name",
     playButtonContainer: "#game-details-play-button-container, .game-play-button, button[data-testid='play-button']",
     gameDetailPage: "#game-detail-page, .game-detail-page, #game-details-container, .game-home-page-container",
     serverListContainer: "#game-instances-container, .server-list-container",
@@ -819,10 +833,23 @@
       root.style.removeProperty("--brs-page-grad");
     }
 
-    /* cover on the profile page */
+    /* cover on the profile page.
+     * Only mount it where a cover can actually sit behind the name. Roblox's
+     * current header block is 176px tall and already below the 3D avatar view,
+     * so a 140px banner there is just a bar across the middle of the header.
+     * `data-testid="avatar-card-container"` marks the modern layout. */
     const isProfile = /\/users\/\d+\/profile/.test(location.pathname);
-    const header = isProfile ? document.querySelector(sel("profileHeader")) : null;
     const existing = document.getElementById("brs-banner");
+    const modernHeader = !!document.querySelector("[data-testid='avatar-card-container']");
+    if (!isProfile || modernHeader) {
+      if (existing) {
+        const oldHeader = existing.parentElement;
+        existing.remove();
+        if (oldHeader) oldHeader.classList.remove("brs-has-banner");
+      }
+      return;
+    }
+    const header = document.querySelector(sel("profileHeader"));
     if (!header) {
       if (existing) existing.remove();
       return;
@@ -843,12 +870,15 @@
     }
 
     if (s.discordTag) {
-      let tag = header.querySelector(".brs-discord");
-      if (!tag) {
+      /* The cover is skipped on the modern profile layout, but the Discord tag
+       * is not: it belongs next to the name wherever that is. */
+      const tagHost = header || document.querySelector(sel("profileHeader"));
+      let tag = tagHost ? tagHost.querySelector(".brs-discord") : null;
+      if (!tag && tagHost) {
         tag = el("span", "brs-discord");
-        header.appendChild(tag);
+        tagHost.appendChild(tag);
       }
-      tag.textContent = "discord: " + s.discordTag;
+      if (tag) tag.textContent = "discord: " + s.discordTag;
     }
   }
 
@@ -876,11 +906,23 @@
     if (!holder) {
       holder = el("span", "brs-idholder");
     }
-    /* Put the chips *inside* the name element and make that element a flex
-     * row. `h1` is a block by default, so a sibling span always wrapped to
-     * the next line — which is exactly the "row under the name" look. */
-    if (holder.parentElement !== nameNode) nameNode.appendChild(holder);
-    nameNode.classList.add("brs-name-line");
+    /* Put the chips directly beside the name. Two shapes exist in the wild:
+     * a block-level h1 (chips must go inside it and it becomes a flex row), and
+     * Roblox's current span with `text-truncate-end` + `overflow:hidden` — where
+     * appending inside would clip the chips. For that shape the name already
+     * sits in a flex row (`items-center gap-xsmall flex`), so the holder is
+     * inserted after the name and the row lays it out inline for us. */
+    const isBlockName = /^(H1|H2|H3)$/.test(nameNode.tagName);
+    if (isBlockName) {
+      if (holder.parentElement !== nameNode) nameNode.appendChild(holder);
+      nameNode.classList.add("brs-name-line");
+    } else {
+      const row = nameNode.parentElement;
+      if (holder.parentElement !== row || holder.previousElementSibling !== nameNode) {
+        row.insertBefore(holder, nameNode.nextSibling);
+      }
+      row.classList.add("brs-name-row");
+    }
 
     /* The render key includes the presence flag: the "Extension" chip depends
      * on the presence list, which usually arrives *after* the profile has
@@ -937,23 +979,28 @@
   }
 
   /* Small roster of who else is online with the extension. It only has data
-   * when a shared host is configured; locally it honestly says so. */
+   * when a shared host is configured; locally it honestly says so.
+   * Profiles deliberately get no card: the only profile addition is the badges
+   * beside the name, so there is nothing extra sitting under the header. */
   function renderPresenceCard() {
-    if (!S.settings?.presence) return;
     const onProfile = /\/users\/\d+\/profile/.test(location.pathname);
-    if (!onProfile && !placeIdFromUrl()) return;
+    const existing = document.getElementById("brs-presence");
+    if (onProfile || !S.settings?.presence) {
+      if (existing) existing.remove();
+      return;
+    }
+    if (!placeIdFromUrl()) return;
 
-    let card = document.getElementById("brs-presence");
+    let card = existing;
     const host = (S.settings.siteUrl || "").replace(/\/+$/, "");
     const isLocal = /^https?:\/\/(127\.0\.0\.1|localhost)(:|\/|$)/i.test(host);
 
     if (!card) {
       card = el("div", "brs-presence");
       card.id = "brs-presence";
-      /* on a profile the header supplies a natural slot; on a game page the
-       * server panel does. Fall back to the play area container. */
+      /* the server panel supplies the natural slot on a game page; the play
+       * area is the fallback when the panel has not mounted yet */
       const anchor =
-        (onProfile && document.querySelector(sel("profileHeader"))) ||
         document.querySelector(".brs-panel-wrap") ||
         document.querySelector(sel("gameDetailPage"));
       if (!anchor) return;

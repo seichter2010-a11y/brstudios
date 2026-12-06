@@ -431,9 +431,15 @@ html.brs-has-bg #themed-background:not(.hidden) {
 /* ---------- profile banner ----------
  * A full-bleed cover behind the avatar/name block. Layers are painted by CSS
  * only: a base gradient plus one or two soft light blooms that drift, which
- * reads as a live wallpaper instead of a flat colour strip. */
+ * reads as a live wallpaper instead of a flat colour strip.
+ *
+ * Measured on Roblox's current profile page: the header block
+ * (`#user-profile-header-bg` / `.user-profile-header`) is only 176px tall and
+ * already sits *below* the 3D avatar view, so there is no free strip to paint
+ * behind the name — a 140px band there just cut a coloured bar across the
+ * header. Only the older layouts have a coverable header, so the banner is
+ * limited to those and the modern layout keeps its own look. */
 .profile-header.brs-has-banner,
-[class*="profile-header"].brs-has-banner,
 #profile-header.brs-has-banner {
   /* !important because Roblox sets header padding inline in places, and an
    * inline `padding` would otherwise cancel the space the cover needs */

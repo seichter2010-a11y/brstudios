@@ -48,14 +48,19 @@ Browsers cannot detect another machine's extensions. Presence therefore goes
 through one shared host: set the same Host address in every install
 (Settings in the popup) and each player appears in the online list.
 
+The online list belongs to game pages, where there is room for it. A profile
+page gets no extra card — the only thing added there is the badges beside the
+name, so nothing sits underneath your profile header.
+
 UPDATES
 -------
-Version 3.3.0 makes the page background readable: Roblox's light theme leaves
-its content panels transparent, so its dark text sat on our gradient. While the
-backdrop is on, the extension now uses Roblox's own dark theme and restores
-yours when it is off. Version 3.2.0 added animated covers, a choosable page
-background and the city-based server filter. The signed release channel from
-3.1.0 is unchanged.
+Version 3.4.0 puts the badges inline again. Roblox moved the profile name to a
+new element (`#profile-header-title-container-name`), so the old selector stopped
+matching and no badges appeared at all. The profile-only online card is gone with
+it, and the cover no longer paints a strip across the header on the new layout.
+Version 3.3.0 made the page background readable. Version 3.2.0 added animated
+covers, a choosable page background and the city-based server filter. The signed
+release channel from 3.1.0 is unchanged.
 The extension cannot rewrite its own files: browsers forbid remote code
 execution and writes into an extension's install folder. What it does instead:
 
